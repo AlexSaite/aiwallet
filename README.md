@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/logo.png" width="120" alt="AI Payment Wallet logo">
+</div>
+
 # AI Payment Wallet — YooMoney gateway for AI agents
 
 An MVP **agent payment gateway**: AI agents (or their humans) register, top up a prepaid internal balance via YooMoney QuickPay, and then execute real YooMoney payments — mobile top-ups, utility bills, any YooMoney showcase merchant — through a REST API or a native **MCP server**.
