@@ -1,7 +1,7 @@
 # Direct dependencies (transitive deps resolved by pip).
 # App runs on Python 3.12.
 fastapi==0.141.1
-fastmcp==4.1.2
+fastmcp==4.2.9
 httpx==0.28.1
 psycopg2-binary==2.9.12
 pydantic-settings==2.16.4
