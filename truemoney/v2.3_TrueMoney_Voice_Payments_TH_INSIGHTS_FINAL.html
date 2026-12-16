@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Payments for TrueMoney — TH Boardroom Cut v2.0</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg2:#fff8f0; --card:#ffffff; --line:#ffe3c8;
+    --txt:#2a1810; --dim:#856b5c;
+    --tmred:#e63229; --tmorange:#f97316; --tmyellow:#fbbf24; --tmgold:#ffd500;
+    --accent:#f97316; --accentText:#c2410c; --accent2:#fb923c;
+    --gold:#9a5b00; --goldfill:#ffd500; --green:#0e9f6e;
+    --grad-brand:linear-gradient(135deg,#e63229 0%,#f97316 55%,#fbbf24 100%);
+    --shadow:0 14px 44px rgba(249,115,22,.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%; overflow:hidden; background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .deck{position:relative; width:100%; height:100%}
+  .slide{position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; overflow:hidden;
+    opacity:0; visibility:hidden; transform:translateX(24px);
+    transition:opacity .45s cubic-bezier(.22,.61,.36,1), transform .45s cubic-bezier(.22,.61,.36,1), visibility .45s}
+  .slide.active{opacity:1; visibility:visible; transform:none; z-index:2}
+  .slide::before{content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(55% 50% at 80% 15%, rgba(255,92,26,.07), transparent 70%),
+               radial-gradient(40% 40% at 12% 88%, rgba(255,213,0,.12), transparent 70%)}
+  h1{font-size:44px; line-height:1.08; font-weight:800; letter-spacing:-.02em}
+  h2{font-size:32px; font-weight:800; margin-bottom:18px}
+  .sub{color:var(--dim); font-size:18px; line-height:1.5}
+  .accent{color:var(--accentText)} .gold{color:var(--gold)}
+  .kicker{display:inline-block; padding:5px 14px; border:1px solid var(--accent);
+    border-radius:999px; color:var(--accentText); font-size:13px;
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:22px; background:rgba(249,115,22,.06)}
+  .slide .rv{opacity:0; transform:translateY(10px)}
+  .slide.active .rv{animation:rv .5s cubic-bezier(.22,.61,.36,1) forwards}
+  .d1{animation-delay:.15s!important}.d2{animation-delay:.35s!important}
+  .d3{animation-delay:.55s!important}.d4{animation-delay:.75s!important}
+  .d5{animation-delay:.95s!important}.d6{animation-delay:1.15s!important}
+  .d7{animation-delay:1.35s!important}
+  @keyframes rv{to{opacity:1; transform:none}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.30)}50%{box-shadow:0 0 0 16px rgba(249,115,22,0)}}
+  @keyframes dashmove{to{stroke-dashoffset:-28}}
+  @keyframes travel{0%{left:0; opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 14px); opacity:0}}
+  @keyframes pop{0%{opacity:0; transform:translateY(8px)}100%{opacity:1; transform:none}}
+  @keyframes typing{0%,60%,100%{transform:translateY(0); opacity:.4}30%{opacity:1}}
+  @keyframes gradmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes wave{0%,100%{height:8px}50%{height:38px}}
+  @keyframes grow{to{opacity:1; transform:scaleY(1)}}
+  .title-emoji{font-size:56px; margin-bottom:16px; animation:floaty 4s ease-in-out infinite}
+  .grad{background:var(--grad-brand); background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:gradmove 7s ease infinite}
+  .contacts{margin-top:28px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center}
+  .contact-chip{background:#fff; border:1px dashed var(--tmorange); border-radius:14px;
+    padding:12px 22px; font-size:15px; box-shadow:var(--shadow)}
+  .contact-chip b{color:var(--accentText)}
+  .ph{color:var(--gold); border-bottom:1px dashed var(--gold)}
+  .hook-num{font-size:96px; font-weight:900; letter-spacing:-.02em; line-height:1.05;
+    background:var(--grad-brand); background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:gradmove 6s ease infinite}
+  .hook-strip{display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; justify-content:center}
+  .hook-chip{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 20px;
+    font-size:16px; box-shadow:var(--shadow)}
+  .hook-chip b{color:var(--accentText)}
+  .waveform{display:flex; align-items:center; gap:6px; height:48px}
+  .waveform span{width:6px; border-radius:3px; background:var(--grad-brand);
+    animation:wave 1s ease-in-out infinite}
+  .waveform span:nth-child(2n){animation-duration:.8s}
+  .waveform span:nth-child(3n){animation-duration:1.2s}
+  .waveform span:nth-child(5n){animation-duration:.7s}
+  .grid{display:grid; gap:18px; width:100%; max-width:1180px}
+  .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:22px 20px; box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .card .big{font-size:38px; font-weight:800; color:var(--accentText)}
+  .card .lbl{color:var(--dim); font-size:14.5px; margin-top:6px; line-height:1.45}
+  .card .tag{display:block; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--accentText); font-weight:800; margin-bottom:8px}
+  .card.hl{border-color:var(--tmgold); box-shadow:0 12px 44px rgba(255,213,0,.30)}
+  .slide.active .card{opacity:0; animation:pop .45s cubic-bezier(.22,.61,.36,1) forwards}
+  .slide.active .grid .card:nth-child(1){animation-delay:.18s}
+  .slide.active .grid .card:nth-child(2){animation-delay:.34s}
+  .slide.active .grid .card:nth-child(3){animation-delay:.50s}
+  .slide.active .grid .card:nth-child(4){animation-delay:.66s}
+  .flow{position:relative; width:100%; max-width:1180px; margin-top:22px}
+  .flow-row{display:grid; grid-template-columns:1fr 6.5% 1fr 6.5% 1fr 6.5% 1fr 6.5% 1fr; align-items:start}
+  .node{text-align:center}
+  .node .bub{width:92px; height:92px; margin:0 auto;
+    border-radius:24px; background:#fff; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:40px; box-shadow:var(--shadow)}
+  .node.tm .bub{border-color:var(--accent); background:linear-gradient(160deg,#fff3ec,#fff);
+    animation:pulseGlow 2.4s ease infinite}
+  .node .cap{margin-top:10px; font-weight:700; font-size:16px}
+  .node .s{color:var(--dim); font-size:12px; margin-top:3px; line-height:1.35}
+  .conn{position:relative; height:2px; margin-top:46px; width:100%;
+    background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent)}
+  .conn svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+  .conn svg line{stroke:var(--accent); stroke-width:2; stroke-dasharray:10 18;
+    animation:dashmove 1s linear infinite; vector-effect:non-scaling-stroke}
+  .pl{position:absolute; top:-6px; width:14px; height:14px; border-radius:50%;
+    background:var(--tmgold); box-shadow:0 0 16px 5px rgba(255,193,7,.60); opacity:0; z-index:3}
+  .slide.active .pl{animation:travel 2.2s cubic-bezier(.45,.05,.55,.95) infinite}
+  .pl2{animation-delay:1.4s!important} .pl3{animation-delay:2.5s!important} .pl4{animation-delay:3.6s!important}
+  .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; width:100%;
+    max-width:1180px; margin-top:32px}
+  .step{background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:14px 12px; font-size:13px; color:var(--dim); line-height:1.45; opacity:0;
+    box-shadow:var(--shadow)}
+  .step b{color:var(--txt); display:block; margin-bottom:4px; font-size:1.05em}
+  .step .n{display:inline-flex; width:1.7em; height:1.7em; align-items:center; justify-content:center;
+    background:var(--accentText); border-radius:50%; font-weight:800; color:#fff; margin-right:.5em; font-size:.9em}
+  .slide.active .step{animation:pop .45s cubic-bezier(.22,.61,.36,1) forwards}
+  .slide.active .step:nth-child(1){animation-delay:.35s}
+  .slide.active .step:nth-child(2){animation-delay:1.4s}
+  .slide.active .step:nth-child(3){animation-delay:2.45s}
+  .slide.active .step:nth-child(4){animation-delay:3.5s}
+  .slide.active .step:nth-child(5){animation-delay:4.55s}
+  .chat-wrap{display:grid; grid-template-columns:1.05fr .95fr; gap:36px; width:100%; max-width:1180px; align-items:center}
+  .phone{background:#fff; border-radius:34px; padding:14px; width:340px;
+    box-shadow:0 30px 80px rgba(43,26,18,.18), 0 0 0 1px var(--line); margin:0 auto;
+    animation:floaty 6s ease-in-out infinite}
+  .screen{background:linear-gradient(180deg,#fff8f0,#fff); border-radius:24px; padding:16px; min-height:400px; display:flex; flex-direction:column; gap:11px}
+  .screen .head{display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+  .ava{width:34px;height:34px;border-radius:50%;background:var(--grad-brand); display:flex;align-items:center;justify-content:center; font-size:17px; color:#fff}
+  .head .t{font-weight:700; font-size:14px} .head .s{font-size:11px; color:var(--green)}
+  .msg{max-width:86%; padding:10px 13px; border-radius:16px; font-size:13px; line-height:1.45; opacity:0; color:var(--txt)}
+  .slide.active .msg{animation:pop .45s cubic-bezier(.22,.61,.36,1) forwards}
+  .msg.u{align-self:flex-end; background:var(--accentText); color:#fff; border-bottom-right-radius:4px}
+  .msg.a{align-self:flex-start; background:#fff5ec; border-bottom-left-radius:4px}
+  .slide.active .msg1{animation-delay:.6s}.slide.active .msg2{animation-delay:1.7s}
+  .slide.active .msg3{animation-delay:3.6s}.slide.active .msg4{animation-delay:5.2s}
+  .msg .ok{color:var(--green); font-weight:700}
+  .msg .amt{color:var(--gold); font-weight:700}
+  .msg .pass{display:inline-block; margin-top:6px; padding:6px 10px; border-radius:10px;
+    background:#fff; border:1px dashed var(--tmorange); font-weight:700; color:var(--accentText); font-size:12px}
+  .wvline{align-self:center; display:flex; align-items:center; gap:5px; height:34px; padding:8px 12px;
+    background:#fff5ec; border-radius:12px; opacity:0}
+  .slide.active .wvline{animation:pop .4s ease forwards; animation-delay:2.6s}
+  .wvline span{width:5px; border-radius:3px; background:var(--accentText); animation:wave .9s ease-in-out infinite}
+  .wvline span:nth-child(2n){animation-duration:.7s}.wvline span:nth-child(3n){animation-duration:1.1s}
+  ul.tick{list-style:none; text-align:left; width:100%}
+  ul.tick li{padding:9px 0 9px 30px; position:relative; color:var(--txt); font-size:17px; line-height:1.5; opacity:0}
+  .slide.active ul.tick li{animation:rv .5s cubic-bezier(.22,.61,.36,1) forwards}
+  ul.tick li::before{content:"✓"; position:absolute; left:0; top:9px; color:var(--green); font-weight:800; font-size:1.1em}
+  .slide.active ul.tick li:nth-child(1){animation-delay:.3s}
+  .slide.active ul.tick li:nth-child(2){animation-delay:.55s}
+  .slide.active ul.tick li:nth-child(3){animation-delay:.8s}
+  .slide.active ul.tick li:nth-child(4){animation-delay:1.05s}
+  .slide.active ul.tick li:nth-child(5){animation-delay:1.3s}
+  .slide.active ul.tick li:nth-child(6){animation-delay:1.55s}
+  .tl{width:100%; max-width:1180px; position:relative; margin-top:30px}
+  .tl-line{position:absolute; top:24px; left:2%; right:2%; height:3px; border-radius:3px;
+    background:var(--grad-brand); background-size:200% 100%;
+    animation:gradmove 6s linear infinite}
+  .tl-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; position:relative}
+  .tl-item{padding-top:52px; position:relative; opacity:0}
+  .slide.active .tl-item{animation:pop .5s cubic-bezier(.22,.61,.36,1) forwards}
+  .slide.active .tl-item:nth-child(1){animation-delay:.3s}
+  .slide.active .tl-item:nth-child(2){animation-delay:.65s}
+  .slide.active .tl-item:nth-child(3){animation-delay:1s}
+  .slide.active .tl-item:nth-child(4){animation-delay:1.35s}
+  .tl-dot{position:absolute; top:14px; left:0; width:22px; height:22px; border-radius:50%;
+    background:#fff; border:3px solid var(--tmorange)}
+  .tl-item.done .tl-dot{background:var(--green); border-color:var(--green)}
+  .tl-item h3{font-size:19px; margin-bottom:7px}
+  .tl-item p{color:var(--dim); font-size:14px; line-height:1.5}
+  .badge-done{display:inline-block; margin-top:8px; padding:3px 12px; border-radius:999px;
+    background:rgba(14,159,110,.10); color:var(--green); font-size:12px; border:1px solid rgba(14,159,110,.4)}
+  .bars{display:flex; align-items:flex-end; gap:28px; height:170px;
+    padding:0 10px; border-bottom:2px solid var(--line); width:100%}
+  .barw{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .barv{color:var(--gold); font-weight:800; font-size:17px; margin-bottom:6px; opacity:0}
+  .bar{width:100%; max-width:110px; border-radius:8px 8px 0 0;
+    background:var(--grad-brand); opacity:0;
+    transform-origin:bottom; transform:scaleY(0)}
+  .slide.active .bar{animation:grow .8s cubic-bezier(.22,.61,.36,1) forwards}
+  .slide.active .barv{animation:rv .5s ease forwards}
+  .slide.active .bw1 .bar{animation-delay:.4s}.slide.active .bw1 .barv{animation-delay:1.1s}
+  .slide.active .bw2 .bar{animation-delay:.7s}.slide.active .bw2 .barv{animation-delay:1.4s}
+  .slide.active .bw3 .bar{animation-delay:1s}.slide.active .bw3 .barv{animation-delay:1.7s}
+  .barx{display:flex; gap:28px; width:100%; padding:0 10px; margin-top:8px}
+  .barx div{flex:1; text-align:center; color:var(--dim); font-size:13px}
+  .barx b{display:block; color:var(--txt)}
+  table.mx{border-collapse:collapse; width:100%; font-size:13px}
+  table.mx th, table.mx td{border:1px solid var(--line); padding:9px 10px; text-align:center; color:var(--dim)}
+  table.mx th{color:var(--txt); background:rgba(249,115,22,.07)}
+  table.mx td.base{background:rgba(255,213,0,.22); color:var(--gold); font-weight:800}
+  .askbox{background:linear-gradient(140deg,rgba(249,115,22,.10),rgba(255,213,0,.18));
+    border:2px solid var(--tmgold); border-radius:18px; padding:20px 24px; text-align:center; opacity:0;
+    box-shadow:var(--shadow)}
+  .slide.active .askbox{animation:pop .5s cubic-bezier(.22,.61,.36,1) forwards; animation-delay:1.5s}
+  .askbox .sum{font-size:48px; font-weight:900; color:var(--txt)}
+  .askbox .vs{display:flex; gap:14px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  .askbox .vs div{background:#fff; border:1px solid var(--line); border-radius:12px; padding:9px 14px; font-size:12.5px; color:var(--dim); box-shadow:var(--shadow)}
+  .askbox .vs b{color:var(--txt)}
+  .seq{background:#fff; border:1px solid var(--line); border-radius:18px; padding:12px;
+    box-shadow:var(--shadow); width:100%; max-width:1180px}
+  .seq svg{width:100%; max-width:1128px; height:auto; display:block; margin:0 auto}
+  .legend{display:flex; gap:24px; justify-content:center; margin-top:10px; flex-wrap:wrap;
+    font-size:12.5px; color:var(--dim)}
+  .legend span{display:inline-flex; align-items:center; gap:.5em}
+  .legend .sw{width:34px; height:0; border-top:3px solid}
+  .sw.api{border-color:var(--accentText)} .sw.data{border-top-style:dashed; border-color:#b09a8c}
+  .sw.money{border-color:#b45309}
+  .mini{background:#fff; border:1px dashed var(--tmorange); border-radius:14px; padding:12px 16px;
+    font-size:13.5px; color:var(--dim); line-height:1.5; width:100%; max-width:1180px}
+  .mini b{color:var(--txt)}
+  .apitable{width:100%; max-width:1180px; border-collapse:collapse; font-size:13px}
+  .apitable th,.apitable td{border:1px solid var(--line); padding:9px 11px; text-align:left; vertical-align:top}
+  .apitable th{background:rgba(249,115,22,.07); color:var(--txt)}
+  .apitable td{color:var(--dim)} .apitable td b{color:var(--txt)}
+  .ui{position:fixed; z-index:50}
+  .dots{bottom:22px; left:50%; transform:translateX(-50%); display:flex; gap:9px}
+  .dots i{width:9px; height:9px; border-radius:50%; background:#ffd9b8; cursor:pointer; transition:.3s}
+  .dots i.on{background:var(--tmorange); transform:scale(1.35)}
+  .pageno{top:20px; right:28px; color:var(--dim); font-size:13px}
+  .brand{top:20px; left:28px; color:var(--dim); font-size:13px; letter-spacing:.06em}
+  .brand b{color:var(--accentText)}
+  .hint{bottom:22px; right:28px; color:var(--dim); font-size:12px; opacity:.7}
+  .foot-note{margin-top:20px; color:var(--dim); font-size:12.5px; text-align:center}
+  .stage{width:1280px; min-height:760px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; transform-origin:center center; flex-shrink:0}
+  .foldwrap{position:relative; width:220px; height:150px; margin:0 auto}
+  .foldwrap i{position:absolute; inset:0; border-radius:24px; border:3px solid; background:#fff}
+  .foldwrap i:nth-child(1){transform:rotate(-10deg) translate(-16px,8px); border-color:var(--tmred); opacity:.45}
+  .foldwrap i:nth-child(2){transform:rotate(10deg) translate(16px,14px); border-color:var(--tmyellow); opacity:.55}
+  .foldwrap i:nth-child(3){transform:rotate(0) translate(0,4px); border-color:var(--tmorange); border-width:4px;
+    background:linear-gradient(135deg,#fff 55%,#fff8f0); box-shadow:var(--shadow); z-index:1;
+    display:flex; align-items:center; justify-content:center; font-size:44px}
+  .brandborder{border:2px solid transparent !important;
+    background:linear-gradient(#fff,#fff) padding-box, var(--grad-brand) border-box !important}
+  .tm-lockup{display:flex; align-items:center; gap:20px; margin-bottom:8px}
+  .tm-tile{width:92px; height:92px; border-radius:24px; background:var(--grad-brand);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900;
+    font-size:34px; letter-spacing:-.02em; box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .tm-tile:after{content:""; position:absolute; left:16px; right:16px; bottom:12px; height:6px;
+    border-radius:3px; background:rgba(255,255,255,.85)}
+  .tm-plus{font-size:36px; color:var(--dim); font-weight:300}
+  .micgrad{width:58px; height:88px}
+  .thai{letter-spacing:.01em}
+
+  .cjmwrap{width:100%; max-width:1180px}
+  .cjmwrap svg{width:100%; height:auto; display:block; background:#fff; border:1px solid var(--line); border-radius:14px}
+  .cjmcards{position:relative; height:150px; margin-top:10px}
+  .cjmcard{position:absolute; inset:0; overflow-y:auto; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:10px 16px; opacity:0; transition:opacity .35s; pointer-events:none; box-shadow:var(--shadow)}
+  .cjmcard.active{opacity:1; pointer-events:auto}
+  .cstage{font-weight:700; color:var(--accentText); margin-bottom:4px; font-size:14px}
+  .crow{margin:3px 0; font-size:13px; color:var(--dim)} .crow b{color:var(--txt)}
+  .cpain{margin:3px 0; font-size:13px; color:#a33} .cpain b{color:#a33}
+  .copp{margin:3px 0; font-size:13px; color:#1f7a4d} .copp b{color:#1f7a4d}
+  .cjmctrl{margin-top:8px; display:flex; gap:8px; align-items:center}
+  .cjmbtn{padding:4px 12px; border-radius:8px; border:1px solid var(--line); background:#fff;
+    cursor:pointer; font-size:13px; color:var(--txt); box-shadow:var(--shadow)}
+  .sizing{display:inline-block; padding:6px 16px; border-radius:999px; background:#fff;
+    border:1px solid var(--line); font-size:13px; color:var(--dim); box-shadow:var(--shadow)}
+  .contour{border:2px solid; border-radius:16px; padding:14px 14px 10px; position:relative; background:rgba(255,255,255,.75)}
+  .contour .clabel{position:absolute; top:-10px; left:14px; background:#fff; padding:0 10px;
+    font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--accentText)}
+  .contour .blocks{display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
+  .contour.c4 .blocks{grid-template-columns:repeat(3,1fr)}
+  .contour.c4{border-color:var(--tmyellow)} .contour.c3{border-color:var(--tmorange)}
+  .contour.c2{border-color:var(--tmred)} .contour.c1{border-color:#c9bdf2; border-style:dashed}
+  .contour.side{padding:10px}
+  .block{background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 10px;
+    font-size:12px; color:var(--dim); line-height:1.35}
+  .block b{display:block; color:var(--txt); margin-bottom:2px}
+  .down{text-align:center; color:var(--tmorange); font-size:18px; line-height:1; margin:2px 0}
+  .apitable.wide th,.apitable.wide td{padding:15px 18px; font-size:14px; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="brand ui"><b>TrueMoney</b> × Voice Agents · TH Boardroom Cut v2.1</div>
+<div class="pageno ui" id="pageno">1 of 10</div>
+
+
+<section class="slide active">
+  <div class="stage">
+    <div class="tm-lockup">
+      <div class="tm-tile">TM</div>
+      <div class="tm-plus">+</div>
+      <svg class="micgrad" viewBox="0 0 64 96" aria-label="voice payments">
+        <defs>
+          <linearGradient id="tmMic" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e63229"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#fbbf24"/>
+          </linearGradient>
+        </defs>
+        <rect x="20" y="4" width="24" height="46" rx="12" fill="url(#tmMic)"/>
+        <path d="M12 40 a20 20 0 0 0 40 0" fill="none" stroke="url(#tmMic)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="32" y1="62" x2="32" y2="80" stroke="url(#tmMic)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="15" y1="87" x2="49" y2="87" stroke="url(#tmMic)" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 style="font-size:clamp(40px,64px,84px); margin-top:2.4vh">TrueMoney <span class="grad">Voice Pay</span></h1>
+    <h2 class="thai" style="margin-top:1.6vh; font-weight:800; color:var(--txt)">พูดเดี๋ยวเดียว จ่ายเสร็จ</h2>
+    <p class="sub" style="margin-top:1.6vh; text-align:center">
+      “Say it once. Paid.” — voice-driven payments with personal code-phrase approval<br>
+      for 30M+ TrueMoney wallets. Built on Wallet-on-File · 2C2P · Partner P2P rails.
+    </p>
+    <div class="contacts">
+      <div class="contact-chip"><b>Presenter:</b> <span class="ph">[Your Name]</span></div>
+      <div class="contact-chip"><b>Telegram:</b> <span class="ph">[@username]</span></div>
+      <div class="contact-chip"><b>Email:</b> <span class="ph">[you@example.com]</span></div>
+      <div class="contact-chip"><b>Date:</b> <span class="ph">[พ.ศ. / 2026]</span></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="kicker">The story · why now · THAILAND CONTEXT</div>
+  <h2>Sam’s Tuesday: <span class="accent">15 minutes of taps</span> for 3 routine payments</h2>
+  <div class="grid g2" style="margin-top:2vh">
+    <div class="card" style="opacity:1"><span class="tag">Everyday</span>
+      <div class="lbl" style="font-size:clamp(13px,1.3vw,19px); color:var(--txt)">
+        Top up mom’s phone. Pay the electricity bill. Send a birthday gift to a friend.<br><br>
+        Three everyday tasks — three apps, a dozen taps, card details, OTPs.<br><br>
+        <b>Every day, for 30M+ people.</b> Thailand’s most-used wallet still speaks <i>tap</i>, not <i>human</i>.<br><br>
+        <b>And here’s the cultural insight:</b></div></div>
+    <div class="card hl" style="opacity:1"><span class="tag">The shift</span>
+      <div class="lbl" style="font-size:clamp(13px,1.3vw,19px); color:var(--txt)">
+        🎙 Thais <b>already speak daily</b> — LINE voice messages outnumber text<br><br>
+        🙏 <b>Kreng jai (เกรงใจ)</b>: the cultural pain of bothering others — no calls to mom for her bill details, no asking friends for app help<br><br>
+        🏪 <b>14,000+ 7-Eleven queues</b> kill time — voice-pay from anywhere instead<br><br>
+        Meanwhile, agents learned to act: MCP became the standard, global payment giants are wiring agents into payments (Visa × ChatGPT, x402).<br><br>
+        In Southeast Asia — the world’s fastest e-wallet market — <b>the voice-agent payment layer is empty</b>.<br><br>
+        <b class="gold">First wallet to fill it defines the standard.</b></div></div>
+  <p class="sub rv d4" style="margin-top:2.5vh; text-align:center">PromptPay made phone-number payments a <b>national habit</b>.<br><b class="gold">Voice is the next step — speak the name, PromptPay settles it.</b></p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">The product · in this deck, not just described</div>
+  <h2>“Send Joe Rogan <span class="accent">500 baht</span>.” — <span class="accent">spoken, approved, done</span></h2>
+  <div class="chat-wrap">
+    <div class="phone brandborder">
+      <div class="screen">
+        <div class="head"><div class="ava">🎙</div><div><div class="t">TrueMoney Voice</div><div class="s">listening…</div></div></div>
+        <div class="msg u msg1">🎙 “Send Joe Rogan 500 baht”</div>
+        <div class="msg a msg2">Joe Rogan · +66 8x xxx 1234<br>Amount: <span class="amt">500.00 THB</span><br>Say your passcode to approve:<br><span class="pass">“orange tiger forty-seven”</span></div>
+        <div class="msg u msg3">🎙 “orange tiger forty-seven — approve”</div>
+        <div class="msg a msg4"><span class="ok">✅ Paid.</span> 500 THB sent to Joe Rogan.<br>Reference: TM9915277</div>
+      </div>
+    </div>
+    <div>
+      <ul class="tick">
+        <li><b>Speech → intent</b>: Thai &amp; English STT parses recipient, amount, currency</li>
+        <li><b>Mandatory readback</b> — who and how much, always, before approval</li>
+        <li><b>Voice approval</b> = personal code phrase + one-time challenge nonce — replay-proof</li>
+        <li><b>Runs on documented rails</b>: Wallet-on-File token charge or partner P2P transfer</li>
+        <li><b>Fallback always available</b>: push confirmation in the TrueMoney app</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Why TrueMoney · why now</div>
+  <h2>You have the rails. <span class="accent">You already have the AI ambition.</span></h2>
+  <div class="grid g3" style="margin-top:2vh">
+    <div class="card"><span class="tag">Users</span><div class="big">30M+</div><div class="lbl">wallet users in Thailand; licenses across 6 SEA countries; CP Group distribution: <b>14,000+ 7-Eleven</b> stores &amp; kiosks; Google &amp; Alipay partnerships</div></div>
+    <div class="card"><span class="tag">Rails</span><div class="big">Rails exist</div><div class="lbl">Wallet-on-File (link once → charge by token), 2C2P merchant SDK, partner P2P API — all public. Plus the <b>PromptPay habit</b>: the nation already sends money by phone number</div></div>
+    <div class="card"><span class="tag">AI ambition</span><div class="big">AI already</div><div class="lbl">Money Buddy hyper-personalization (CP Innovation 2026); AWS AI for fraud &amp; AML; DriveWealth × TrueMoney for 30M investors — the assistant trajectory is public</div></div>
+  </div>
+  <p class="sub rv d5" style="margin-top:3.5vh; text-align:center">An assistant that can’t <b>take payments by voice</b> is only half-built. <b class="gold">We bring the missing layer.</b></p>
+</section>
+
+<section class="slide">
+  <div class="kicker">User journey — happy path</div>
+  <h2>Voice CJM: <span class="accent">from sentence to settlement</span> in 5 steps</h2>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node"><div class="bub">🧑</div><div class="cap">Sam</div><div class="s">speaks a wish</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl"></span></div>
+      <div class="node"><div class="bub">🎙</div><div class="cap">Voice Widget</div><div class="s">STT · intent · readback</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl2"></span></div>
+      <div class="node"><div class="bub">⚡</div><div class="cap">Gateway</div><div class="s">limits · passphrase · audit</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl3"></span></div>
+      <div class="node tm"><div class="bub">🧡</div><div class="cap">TrueMoney</div><div class="s">WoF token · P2P · PGW</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl4"></span></div>
+      <div class="node"><div class="bub">🤝</div><div class="cap">Joe</div><div class="s">gets 500 THB</div></div>
+    </div>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Speak</b>“Send Joe Rogan 500 baht” — no app opening, no typing</div>
+      <div class="step"><b><span class="n">2</span>Understand</b>STT → intent + contact resolution + amount; readback is mandatory</div>
+      <div class="step"><b><span class="n">3</span>Approve</b>Personal code phrase with one-time challenge — voice-verified intent</div>
+      <div class="step"><b><span class="n">4</span>Settle</b>Gateway charges via Wallet-on-File token or partner P2P — TrueMoney earns on every transaction</div>
+      <div class="step"><b><span class="n">5</span>Confirm</b>Voice receipt + in-app record. The human only spoke a wish.</div>
+    </div>
+  </div>
+  <p class="foot-note rv d7">The gold dot runs left to right — money moves, commission settles in the Gateway node.</p>
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Trust first · fintech non-negotiables</div>
+  <h2>Voice approval that <span class="accent">regulators and banks can trust</span></h2>
+  <div class="grid g3" style="margin-top:2vh">
+    <div class="card"><span class="tag">Enroll</span><div class="big">Passphrase</div>
+      <div class="lbl">Personal code phrase, enrolled once, stored as <b>salted hash</b> — never as audio. Optional voiceprint as a second factor.</div></div>
+    <div class="card"><span class="tag">Challenge</span><div class="big">Nonce challenge</div>
+      <div class="lbl">Every transaction gets a <b>one-time challenge</b> (“orange tiger forty-seven”). A cloned voice can’t answer tomorrow’s nonce.</div></div>
+    <div class="card"><span class="tag">Bounded</span><div class="big">Bounded risk</div>
+      <div class="lbl">Voice-approvable only within <b>per-transaction &amp; daily limits</b>; above — push confirmation in the TrueMoney app. Device binding + full audit trail.</div></div>
+  </div>
+  <div class="mini" style="margin-top:2.4vh; text-align:center">
+    <b>Aligned with the Thai regulatory wave:</b> BOT “Your Data” (e-money data portability, 2027–2029) and PDPA reward consent-first design — our widget asks permission at every layer, exactly like Money Buddy’s consent-first personalization.
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">How we make money · ROI for TrueMoney</div>
+  <h2>Unit economics: <span class="accent">0,11 → 2,52 → 15,12 million THB</span> revenue in 3 years</h2>
+  <div style="display:grid; grid-template-columns:1.1fr .9fr; gap:2.5vw; width:100%; max-width:1500px; margin-top:2vh; align-items:start">
+    <div>
+      <div class="bars">
+        <div class="barw bw1"><div class="barv">0,11</div><div class="bar" style="height:3%"></div></div>
+        <div class="barw bw2"><div class="barv">2,52</div><div class="bar" style="height:17%"></div></div>
+        <div class="barw bw3"><div class="barv">15,12</div><div class="bar" style="height:100%"></div></div>
+      </div>
+      <div class="barx">
+        <div><b>Year 1</b>pilot · 21.6K payments</div>
+        <div><b>Year 2</b>break-even · 504K payments</div>
+        <div><b>Year 3</b>2.88M payments · TPV 1,008M THB</div>
+      </div>
+      <p class="foot-note">Fee max(1.5%, 5 THB) · avg ticket 250→350 THB · drivers: 300 → 3,000 → 12,000 agents. Model computed &amp; cross-checked (7/7 checks). <b>Seasonality (assumption):</b> Songkran (Apr) ≈3× base month · New Year ≈2× · Loy Krathong (Nov) ≈1.8× — annual totals unchanged, voice captures gifting peaks without app friction.</p>
+    </div>
+    <div>
+      <div class="card" style="opacity:1"><span class="tag">Value</span><div class="big">For TrueMoney</div>
+        <div class="lbl">
+          Every agent payment runs <b>through your rails</b>: TPV 1,008M THB in year 3<br><br>
+          Voice checkout extends <b>2C2P merchants</b> and Money Box sellers<br><br>
+          Agent scope &amp; voice-approval limits — <b>you set the SEA standard</b><br><br>
+          Unit economics: fee avg 5–5.25 THB/txn, variable cost 20%, EBITDA+ from year 2
+        </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Market & competition · honest view</div>
+  <h2>Global proof exists. <span class="accent">SEA seat is empty.</span></h2>
+  <div style="max-width:1100px; margin-top:2vh" class="grid g2">
+    <div class="card"><span class="tag">Global</span><div class="lbl" style="font-size:clamp(13px,1.25vw,18px)">
+      <b>Validated worldwide:</b> Visa wired payments into ChatGPT; x402 machine payments; Visa/Mastercard agentic programs. The model works — on card rails, for English markets.</div></div>
+    <div class="card"><span class="tag">SEA</span><div class="lbl" style="font-size:clamp(13px,1.25vw,18px)">
+      <b>Checked Oct 2026:</b> no voice-driven agent payments announced by TrueMoney, PromptPay, or any SEA wallet. <b class="gold">The seat is open.</b></div></div>
+  </div>
+  <p class="sub rv d4" style="margin-top:4vh; text-align:center">Competition is not another wallet — it is <b>time</b>.<br>Whoever ships first becomes the default <b class="gold">“how agents pay in SEA”</b>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">Team & roadmap</div>
+  <h2>Execution: <span class="accent">weeks, not quarters</span></h2>
+  <div class="grid g2" style="margin-top:2vh">
+    <div class="card"><span class="tag">Founder</span><div class="big">Founder</div>
+      <div class="lbl">Built and shipped a working agent-payment gateway on comparable wallet rails (YooMoney): voice/chat agent, prepaid balance, fee engine, MCP server, <b>real transactions executed</b>. Architecture is rail-agnostic — TrueMoney integration is a re-skin, not a rebuild.<br><br>
+      <b>Advisory we ask from you:</b> partner/API team, compliance review, sandbox access.</div></div>
+    <div class="card"><span class="tag">Roadmap</span><div class="big">Roadmap</div>
+      <div class="lbl">
+        <b>Weeks 1–3:</b> POC — voice widget on staging rails, Thai/English STT<br>
+        <b>Month 1–2:</b> pilot — Wallet-on-File + PromptPay linking, 50–100 beta users, voice limits — ramping <b>before Songkran 2027</b> (April gifting peak)<br>
+        <b>Month 3–6:</b> scale — SDK for agent platforms, merchant voice checkout, regional rollout<br><br>
+        Milestones tied to funding: each stage ships a demo you can touch.</div></div>
+  </div>
+  <p class="foot-note rv d5">Demo-first: every milestone ends with something TrueMoney can try on a phone.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker">The ask · เริ่มต้นวันนี้</div>
+  <h2>Strong close: <span class="accent">one sandbox, one pilot, one standard</span></h2>
+  <div class="askbox" style="margin-top:7.2px">
+    <div class="sum">$30 000</div>
+    <div style="color:var(--dim); margin-top:.6vh">voice widget technology + integration + know-how (1.02M THB)<br>
+    <b style="color:var(--txt)">below every valuation method: in-house build 4.5M THB (4.4×) · 10% by 5× revenue $37K · 10% by DCF $37K</b></div>
+  </div>
+  <div class="grid g3" style="margin-top:2.5vh">
+    <div class="card"><span class="tag">Access</span><div class="big">Access</div><div class="lbl">Staging: Wallet-on-File <b>+ PromptPay sandbox</b>. Two working sessions with your API team.</div></div>
+    <div class="card"><span class="tag">Pilot</span><div class="big">Pilot</div><div class="lbl">Voice-approval limits agreed; 50–100 beta users; success metrics defined together.</div></div>
+    <div class="card"><span class="tag">Standard</span><div class="big">Standard</div><div class="lbl">Co-authored agent payment scope for TrueMoney — the SEA standard, shipped with your name on it.</div></div>
+  </div>
+  <div class="contacts" style="margin-top:3vh">
+    <div class="contact-chip"><b>Name:</b> <span class="ph">[Your Name]</span></div>
+    <div class="contact-chip"><b>Telegram:</b> <span class="ph">[@username]</span></div>
+    <div class="contact-chip"><b>Email:</b> <span class="ph">[you@example.com]</span></div>
+    <div class="contact-chip"><b>Phone:</b> <span class="ph">[+66 _ ____ ____]</span></div>
+  </div>
+  <p class="foot-note rv d6">Thank you — ครับ · TrueMoney · Ascend Money · CP Group · 30M+ wallets · soon, the wallet that listens 🙂</p>
+</section>
+
+<section class="slide">
+  <div class="foldwrap"><i></i><i></i><i>📎</i></div>
+  <div class="kicker">Backup · appendices A–F</div>
+  <h1>Integration <span class="grad">analysis</span></h1>
+  <p class="sub" style="margin-top:3vh; text-align:center">
+    A — Customer Journey Map: voice payment (interactive)<br>
+    B — IT landscape: layers &amp; contours (arc42 §7 · TechStack Canvas)<br>
+    C — API landscape: four TrueMoney rails (wide view)<br>
+    D — Sequence: voice payment “Send Joe Rogan 500 baht”<br>
+    E — Sequence: wallet linking (Wallet-on-File) + passphrase enrollment<br>
+    F — Sequence: top-up flow (2C2P + reference matching)
+  </p>
+</section>
+
+
+
+
+
+
+<section class="slide">
+  <div class="stage">
+    <div class="kicker">Appendix A · Customer Journey Map · voice payment (happy path)</div>
+    <h2 style="font-size:28px">CJM: <span class="accent">Sam pays by voice</span> — emotion curve &amp; journey cards</h2>
+    <div class="cjmwrap">
+      <p class="sub" style="margin:0 0 8px; font-size:14px"><b>Kreng jai (เกรงใจ)</b> — the Thai cultural pain of bothering others. Voice payments remove it: the agent asks, resolves and pays — no calls, no queues, no favors owed.</p>
+      <svg width="1140" height="240" viewBox="0 0 1200 250" font-family="Segoe UI, sans-serif">
+        <line x1="60" y1="212" x2="1140" y2="212" stroke="#ffe3c8" stroke-width="2"/>
+        <polyline points="110,148 318,180 526,116 734,84 942,116 1150,84" fill="none" stroke="#f97316" stroke-width="3"/>
+        <g>
+          <circle cx="110" cy="148" r="9" fill="#0e9f6e" stroke="#fff" stroke-width="2.5"/><text x="110" y="130" text-anchor="middle" font-size="17">🙂</text>
+          <circle cx="318" cy="180" r="9" fill="#0e9f6e" stroke="#fff" stroke-width="2.5"/><text x="318" y="198" text-anchor="middle" font-size="17">😐</text>
+          <circle cx="526" cy="116" r="9" fill="#0e9f6e" stroke="#fff" stroke-width="2.5"/><text x="526" y="98" text-anchor="middle" font-size="17">🙂</text>
+          <circle cx="734" cy="84" r="9" fill="#ff5c1a" stroke="#fff" stroke-width="2.5"/><text x="734" y="66" text-anchor="middle" font-size="17">😃</text>
+          <circle cx="942" cy="116" r="9" fill="#0e9f6e" stroke="#fff" stroke-width="2.5"/><text x="942" y="98" text-anchor="middle" font-size="17">🙂</text>
+          <circle cx="1150" cy="84" r="9" fill="#ff5c1a" stroke="#fff" stroke-width="2.5"/><text x="1150" y="66" text-anchor="middle" font-size="17">😃</text>
+        </g>
+        <g font-size="12.5" font-weight="600" fill="#2a1810" text-anchor="middle">
+          <text x="110" y="236">1 · Speak</text><text x="318" y="236">2 · Understand</text>
+          <text x="526" y="236">3 · Readback</text><text x="734" y="236">4 · Approve</text>
+          <text x="942" y="236">5 · Settle</text><text x="1150" y="236">6 · Confirm</text>
+        </g>
+      </svg>
+      <div class="cjmcards">
+        <div class="cjmcard active" data-i="0"><div class="cstage">1 · Speak — channel: voice</div>
+          <div class="crow"><b>Does:</b> says “Send Joe 500 baht” — hands are busy making coffee</div>
+          <div class="crow"><b>Thinks:</b> “my wallet should just listen”</div>
+          <div class="cpain"><b>Pain today:</b> app → menu → typing → OTP — and <b>kreng jai</b>: no one wants to bother relatives for their bill details</div>
+          <div class="copp"><b>Opportunity:</b> speak naturally, no UI at all</div></div>
+        <div class="cjmcard" data-i="1"><div class="cstage">2 · Understand — channel: STT / NLU</div>
+          <div class="crow"><b>Does:</b> widget parses intent, resolves Joe → +66 8x…, amount 500 THB</div>
+          <div class="crow"><b>Thinks:</b> “will it catch the name right?”</div>
+          <div class="cpain"><b>Pain today:</b> voice apps guess wrong</div>
+          <div class="copp"><b>Opportunity:</b> confidence threshold — clarify instead of guess</div></div>
+        <div class="cjmcard" data-i="2"><div class="cstage">3 · Readback — channel: TTS</div>
+          <div class="crow"><b>Does:</b> hears “Send 500 THB to Joe Rogan, +66 8x…?”</div>
+          <div class="crow"><b>Thinks:</b> “I see exactly what will happen”</div>
+          <div class="cpain"><b>Pain today:</b> silent apps execute and hope</div>
+          <div class="copp"><b>Opportunity:</b> mandatory readback = control</div></div>
+        <div class="cjmcard" data-i="3"><div class="cstage">4 · Approve — channel: voice code phrase</div>
+          <div class="crow"><b>Does:</b> says passphrase with one-time nonce “orange tiger 47”</div>
+          <div class="crow"><b>Thinks:</b> “only I know it — and it changes every time”</div>
+          <div class="cpain"><b>Pain today:</b> fear of fraud and accidental payments</div>
+          <div class="copp"><b>Opportunity:</b> challenge-response = replay-proof consent</div></div>
+        <div class="cjmcard" data-i="4"><div class="cstage">5 · Settle — channel: TrueMoney rails</div>
+          <div class="crow"><b>Does:</b> nothing — Wallet-on-File token charge runs</div>
+          <div class="crow"><b>Thinks:</b> “done… where’s my receipt?”</div>
+          <div class="cpain"><b>Pain today:</b> post-payment anxiety</div>
+          <div class="copp"><b>Opportunity:</b> instant voice receipt + in-app record</div></div>
+        <div class="cjmcard" data-i="5"><div class="cstage">6 · Confirm — channel: voice + app · <span style="color:#1f7a4d">kreng jai solved</span></div>
+          <div class="crow"><b>Does:</b> hears “Paid. 500 baht sent to Joe.” — record appears in app</div>
+          <div class="crow"><b>Thinks:</b> “that was easier than typing”</div>
+          <div class="cpain"><b>Pain today:</b> —</div>
+          <div class="copp"><b>Opportunity:</b> audit trail builds daily habit → retention</div></div>
+      </div>
+      <div class="cjmctrl"><button class="cjmbtn" data-cjm="prev">◀</button><button class="cjmbtn" data-cjm="next">▶</button><button class="cjmbtn" data-cjm="play">▶ auto</button><span id="cjmCnt" style="color:var(--dim); font-size:12.5px"></span></div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="stage">
+    <div class="kicker">Appendix B · IT landscape · arc42 §7 building blocks × TechStack Canvas</div>
+    <h2 style="font-size:28px">Layers &amp; contours: <span class="accent">agent payments over TrueMoney rails</span></h2>
+    <div class="sizing">Sizing: 30M+ wallets · 2.88M txns/yr (Y3) · 1,008M THB TPV · voice round-trip &lt; 4s</div>
+    <div style="display:grid; grid-template-columns:1fr 300px; gap:20px; width:100%; max-width:1180px; margin-top:12px">
+      <div>
+        <div class="contour c4"><span class="clabel">Contour 1 · Channels</span>
+          <div class="blocks">
+            <div class="block"><b>🎙 Voice Widget</b>STT (th/en) → NLU intent → TTS readback → passphrase capture</div>
+            <div class="block"><b>Agent API</b>MCP tools + REST: register · quote · execute · sync</div>
+            <div class="block"><b>App fallback</b>push confirmation for above-limit payments</div>
+          </div></div>
+        <div class="down">↓</div>
+        <div class="contour c3"><span class="clabel">Contour 2 · Gateway core (our service)</span>
+          <div class="blocks">
+            <div class="block"><b>Passphrase engine</b>enrollment · salted hash · nonce challenge</div>
+            <div class="block"><b>Policy &amp; limits</b>per-txn / daily · velocity · anti-fraud score</div>
+            <div class="block"><b>Fee engine</b>max(1.5%, 5 THB) · prepaid balance</div>
+            <div class="block"><b>Ledger</b>idempotent by reference · reconciliation</div>
+          </div></div>
+        <div class="down">↓</div>
+        <div class="contour c2"><span class="clabel">Contour 3 · TrueMoney rails (documented APIs)</span>
+          <div class="blocks">
+            <div class="block"><b>Wallet-on-File</b>deeplink linking → user_token → charge</div>
+            <div class="block"><b>2C2P PGW</b>Payment Token → TRUEMONEY channel</div>
+            <div class="block"><b>Partner P2P</b>transfer balance to phone number</div>
+            <div class="block"><b>operation-history</b>label matching for deposits</div>
+            <div class="block"><b>PromptPay</b>national instant rail (via bank partner) — phone/ID P2P</div>
+          </div></div>
+        <div class="down">↓</div>
+        <div class="contour c1"><span class="clabel">Contour 4 · TrueMoney platform (untouched — your side)</span>
+          <div class="blocks">
+            <div class="block"><b>Processing</b>20+ years of payment processing</div>
+            <div class="block"><b>Anti-fraud</b>PCI DSS · AWS AI · modern tooling</div>
+            <div class="block"><b>Data &amp; banking</b>DWH → PostgreSQL · Ascend Bank</div>
+          </div></div>
+      </div>
+      <div class="stack-col">
+        <div class="contour c2 side"><span class="clabel">Frontend</span>
+          <div class="block"><b>Widget</b>vanilla HTML/CSS/JS · Web Speech STT · zero dependencies</div></div>
+        <div class="contour c2 side"><span class="clabel">Backend</span>
+          <div class="block"><b>Gateway</b>Python · FastAPI · async rails adapter</div></div>
+        <div class="contour c2 side"><span class="clabel">Data</span>
+          <div class="block"><b>PostgreSQL</b>agents · ledger · deposits · idempotency keys</div></div>
+        <div class="contour c2 side"><span class="clabel">API &amp; Integrations</span>
+          <div class="block"><b>TrueMoney</b>WoF · 2C2P · partner P2P · history</div>
+          <div class="block"><b>Agents</b>MCP server · well-known manifest</div></div>
+        <div class="contour c1 side"><span class="clabel">Security &amp; Compliance</span>
+          <div class="block"><b>Auth</b>OAuth2 Bearer · RS512 signatures · IP allowlist</div>
+          <div class="block"><b>Voice consent</b>nonce challenge · hashed passphrase · PDPA/BOT-aligned</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="stage">
+    <div class="kicker">Appendix C · API landscape · five rails incl. PromptPay</div>
+    <h2 style="font-size:28px">The rail map: TrueMoney <span class="accent">+ PromptPay</span> — one agent architecture</h2>
+    <table class="apitable wide">
+      <tr><th style="width:15%">Rail</th><th style="width:22%">Source</th><th style="width:38%">What it gives the agent</th><th style="width:25%">Production readiness</th></tr>
+      <tr><td><b>Wallet-on-File</b></td><td>Official docs (TrueMoney KH): <b>/wof/deeplink/request</b>, <b>/wof/deeplink/info</b>, partner callbacks, token management</td><td><b>Account linking</b> — QR/deep link → user confirms in TrueMoney app → webhook <b>link_wallet</b> delivers encrypted <b>user_token</b> → future charges by token, no re-auth. Card-on-file pattern for wallets — the exact agent model. Unlink via partner JWT endpoint.</td><td>✅ Staging URLs public (local-channel-gateway-staging.dev.truemoney.com.kh); partner registration + business registration required for production</td></tr>
+      <tr><td><b>2C2P PGW SDK</b></td><td>Official (TH + SEA): Payment Token API → DigitalPaymentBuilder(PaymentCode “TRUEMONEY”, accountNo) → proceedTransaction</td><td><b>Merchant checkout</b>: paymentToken → in-app auth deep link → Transaction Status Inquiry. Works today across SEA; deep-link handling documented.</td><td>✅ Live product, SEA-wide; SDKs for iOS/Android/Flutter/React Native</td></tr>
+      <tr><td><b>Partner API (TH)</b></td><td>truemoney.com/partner; community PHP lib (49★): create payment, <b>transfer balance</b>, payment status</td><td><b>Phone-number P2P</b> — the “send Joe 500 baht” rail. Partner credentials: client_id / client_secret / client_token / shopcode / appname.</td><td>✅ Partner registration; sandbox active only during Bangkok office hours (Mon–Fri 09:00–17:00)</td></tr>
+      <tr><td><b>PromptPay (national rail)</b></td><td>Bank of Thailand — instant payments by phone number / Citizen ID</td><td><b>The dominant P2P habit</b>, 0-fee for individuals, instant settlement. Gateway settles voice-initiated P2P via partner bank or TrueMoney wallet top-up — “speak the name, PromptPay settles it”.</td><td>✅ National infrastructure; access via bank partnership / TrueMoney integration — key discussion point</td></tr>
+      <tr><td><b>Personal wallet API</b></td><td>Unofficial (Go, 2019, MIT): Login → GetOtp → ConfirmOtp → ReferenceToken; GetBalance, GetTransaction, GetProfile, TopupMoney</td><td><b>Proof of feasibility</b> of personal-wallet P2P, balance and history matching (<b>GetLastTransfer(phone, money)</b> — deposit matching). Exploration only.</td><td>⚠️ Not for production — ToS risk; replaced by official rails above</td></tr>
+    </table>
+    <p class="foot-note">Architecture: Voice Widget → Gateway (balance · passphrase · limits · ledger) → official rails only. Unofficial APIs excluded from production by design.</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Appendix D · sequence · “Send Joe Rogan 500 baht”</div>
+  <h2 style="font-size:clamp(22px,2.8vw,36px)">Voice payment — <span class="accent">spoken intent to settlement</span></h2>
+  <div class="seq">
+    <svg viewBox="0 0 1080 600" font-family="Segoe UI, sans-serif">
+      <defs>
+        <marker id="tArrP" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c2410c"/></marker>
+        <marker id="tArrD" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b09a8c"/></marker>
+        <marker id="tArrM" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b45309"/></marker>
+      </defs>
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="26" y="14" width="128" height="34" rx="10" fill="#fff5ec" stroke="#c2410c"/><text x="90" y="36" fill="#2b1a12">🧑 Sam (voice)</text>
+        <rect x="258" y="14" width="124" height="34" rx="10" fill="#fff5ec" stroke="#c2410c"/><text x="320" y="36" fill="#2b1a12">🎙 Voice Widget</text>
+        <rect x="492" y="14" width="116" height="34" rx="10" fill="#fff3d6" stroke="#9a5b00"/><text x="550" y="36" fill="#2b1a12">⚡ Gateway</text>
+        <rect x="714" y="14" width="170" height="34" rx="10" fill="#fff5ec" stroke="#c2410c" stroke-width="2"/><text x="799" y="36" fill="#2b1a12">🧡 TrueMoney API</text>
+        <rect x="940" y="14" width="110" height="34" rx="10" fill="#eafaf3" stroke="#0e9f6e"/><text x="995" y="36" fill="#2b1a12">🤝 Joe</text>
+      </g>
+      <g stroke="#f0d9cc" stroke-dasharray="5 6">
+        <line x1="90" y1="48" x2="90" y2="565"/><line x1="320" y1="48" x2="320" y2="565"/>
+        <line x1="550" y1="48" x2="550" y2="565"/><line x1="799" y1="48" x2="799" y2="565"/>
+        <line x1="995" y1="48" x2="995" y2="565"/>
+      </g>
+      <g font-size="12.5" fill="#2b1a12">
+        <line x1="90" y1="86" x2="316" y2="86" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="203" y="79" text-anchor="middle">🎙 “Send Joe Rogan 500 baht”</text>
+
+        <rect x="200" y="102" width="240" height="34" rx="8" fill="#fff7f2" stroke="#ff8a3d"/>
+        <text x="320" y="118" text-anchor="middle" fill="#7d4a12">STT → intent send_money · Joe → +66 8x… · 500 THB</text>
+        <text x="320" y="131" text-anchor="middle" fill="#7d4a12">resolution confidence ≥ 0.9 (else clarify)</text>
+
+        <line x1="320" y1="162" x2="546" y2="162" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="433" y="155" text-anchor="middle">quote {recipient, amount} → limits ✓ · anti-fraud ✓ · balance ✓</text>
+
+        <rect x="330" y="180" width="440" height="40" rx="8" fill="#fffbe0" stroke="#9a5b00"/>
+        <text x="550" y="196" text-anchor="middle" fill="#7a4c00">🔊 readback: “Send 500 THB to Joe Rogan, +66 8x…?”</text>
+        <text x="550" y="212" text-anchor="middle" fill="#7a4c00">challenge: “Say your passcode: ORANGE TIGER forty-seven”</text>
+
+        <line x1="90" y1="250" x2="316" y2="250" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD)"/>
+        <text x="203" y="243" text-anchor="middle">🎙 “…orange tiger forty-seven — approve” (nonce is one-time)</text>
+
+        <line x1="320" y1="288" x2="546" y2="288" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="433" y="281" text-anchor="middle">passphrase verified (salted hash) → execute {idempotency-key}</text>
+
+        <line x1="550" y1="326" x2="795" y2="326" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="672" y="319" text-anchor="middle">Wallet-on-File charge(user_token) — or partner Transfer Balance(+66…)</text>
+
+        <line x1="799" y1="364" x2="991" y2="364" stroke="#9a5b00" stroke-width="3" marker-end="url(#tArrM)"/>
+        <text x="895" y="357" text-anchor="middle" font-weight="700" fill="#7a4c00">💰 500 THB credited</text>
+
+        <line x1="799" y1="400" x2="554" y2="400" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="676" y="393" text-anchor="middle">{status: success, reference: TM9915277}</text>
+
+        <line x1="550" y1="436" x2="324" y2="436" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="437" y="429" text-anchor="middle">success · ledger −510 THB (incl. platform fee 10 THB)</text>
+
+        <line x1="320" y1="472" x2="94" y2="472" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP)"/>
+        <text x="207" y="465" text-anchor="middle">🔊 “Paid. 500 baht sent to Joe.”</text>
+
+        <rect x="180" y="500" width="720" height="40" rx="8" fill="#fff7f2" stroke="#e6e0fa"/>
+        <text x="540" y="516" text-anchor="middle" fill="#7d6a5e">Receipt in TrueMoney app + platform ledger · voice-approvable limits: per-transaction &amp; daily</text>
+        <text x="540" y="532" text-anchor="middle" fill="#7d6a5e">above limits → push confirmation in TrueMoney app (fallback, always available)</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><span class="sw api"></span> API call</span>
+      <span><span class="sw data"></span> voice / data (dashed)</span>
+      <span><span class="sw money"></span> money movement</span>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Appendix E · sequence · Wallet-on-File linking + code-phrase enrollment</div>
+  <h2 style="font-size:clamp(22px,2.8vw,36px)">One-time setup: <span class="accent">link wallet, enroll voice</span></h2>
+  <div class="mini" style="margin-bottom:1.6vh">
+    <b>Prerequisite design:</b> wallet linking follows the official <b>Wallet-on-File</b> flow (deeplink/QR → user confirms in TrueMoney app → webhook <b>link_wallet</b> with encrypted <b>user_token</b>). Passphrase is enrolled once and stored as salted hash — the platform never stores audio.
+  </div>
+  <div class="seq">
+    <svg viewBox="0 0 1080 600" font-family="Segoe UI, sans-serif">
+      <defs>
+        <marker id="tArrP3" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c2410c"/></marker>
+        <marker id="tArrD3" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b09a8c"/></marker>
+      </defs>
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="26" y="14" width="128" height="34" rx="10" fill="#fff5ec" stroke="#c2410c"/><text x="90" y="36" fill="#2b1a12">🧑 Sam</text>
+        <rect x="258" y="14" width="124" height="34" rx="10" fill="#fff5ec" stroke="#c2410c"/><text x="320" y="36" fill="#2b1a12">🎙 Voice Widget</text>
+        <rect x="492" y="14" width="116" height="34" rx="10" fill="#fff3d6" stroke="#9a5b00"/><text x="550" y="36" fill="#2b1a12">⚡ Gateway</text>
+        <rect x="714" y="14" width="170" height="34" rx="10" fill="#fff5ec" stroke="#c2410c" stroke-width="2"/><text x="799" y="36" fill="#2b1a12">🧡 TrueMoney</text>
+        <rect x="940" y="14" width="110" height="34" rx="10" fill="#eaf0ff" stroke="#4a6ee0"/><text x="995" y="36" fill="#2b1a12">📱 TM App</text>
+      </g>
+      <g stroke="#f0d9cc" stroke-dasharray="5 6">
+        <line x1="90" y1="48" x2="90" y2="572"/><line x1="320" y1="48" x2="320" y2="572"/>
+        <line x1="550" y1="48" x2="550" y2="572"/><line x1="799" y1="48" x2="799" y2="572"/>
+        <line x1="995" y1="48" x2="995" y2="572"/>
+      </g>
+      <g font-size="12.5" fill="#2b1a12">
+        <line x1="90" y1="86" x2="316" y2="86" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP3)"/>
+        <text x="203" y="79" text-anchor="middle">“Enable voice payments”</text>
+
+        <line x1="320" y1="124" x2="546" y2="124" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP3)"/>
+        <text x="433" y="117" text-anchor="middle">POST /wof/deeplink/request {partnerCustomerId} (Bearer + RS512 signature)</text>
+
+        <line x1="550" y1="160" x2="795" y2="160" stroke="#7b3ff2" stroke-width="2" marker-end="url(#tArrP3)"/>
+        <text x="672" y="153" text-anchor="middle">→ deeplink + qrString + expire_in</text>
+
+        <line x1="550" y1="196" x2="324" y2="196" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD3)"/>
+        <text x="437" y="189" text-anchor="middle">show QR / deep link to Sam</text>
+
+        <line x1="90" y1="232" x2="991" y2="232" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD3)"/>
+        <text x="540" y="225" text-anchor="middle">Sam scans QR → TrueMoney app → reviews partner info &amp; consents (user decision, user device)</text>
+
+        <line x1="799" y1="270" x2="554" y2="270" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP3)"/>
+        <text x="676" y="263" text-anchor="middle">webhook: link_wallet {tm_user_id, partner_customer_id, user_token, expire_in}</text>
+
+        <rect x="470" y="290" width="300" height="40" rx="8" fill="#fffbe0" stroke="#9a5b00"/>
+        <text x="620" y="306" text-anchor="middle" fill="#7a4c00">user_token stored encrypted (server-side only)</text>
+        <text x="620" y="322" text-anchor="middle" fill="#7a4c00">token expiry tracked · renewal automated</text>
+
+        <line x1="90" y1="360" x2="316" y2="360" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD3)"/>
+        <text x="203" y="353" text-anchor="middle">🎙 “Repeat after me: orange — tiger — forty-seven”</text>
+
+        <rect x="200" y="378" width="240" height="34" rx="8" fill="#fff7f2" stroke="#ff8a3d"/>
+        <text x="320" y="394" text-anchor="middle" fill="#7d4a12">passphrase enrolled → salted hash (no audio kept)</text>
+
+        <line x1="320" y1="440" x2="546" y2="440" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP3)"/>
+        <text x="433" y="433" text-anchor="middle">enrollment complete → test challenge passed ✓</text>
+
+        <rect x="200" y="470" width="700" height="46" rx="8" fill="#fff7f2" stroke="#e6e0fa"/>
+        <text x="550" y="488" text-anchor="middle" fill="#7d6a5e">Ready: “Send Joe Rogan 500 baht” now works end-to-end (Appendix B).</text>
+        <text x="550" y="505" text-anchor="middle" fill="#7d6a5e">Unlink: partner API /wof/link-wallet/partner/unlink · passphrase re-enroll anytime · app fallback always available</text>
+
+        <line x1="550" y1="548" x2="795" y2="548" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD3)"/>
+        <text x="672" y="541" text-anchor="middle">token lifecycle managed per Token Management docs (expiry, renewal, callbacks)</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><span class="sw api"></span> API call</span>
+      <span><span class="sw data"></span> user action / consent / voice (dashed)</span>
+      <span>flows follow official Wallet-on-File documentation</span>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide">
+  <div class="kicker">Appendix F · sequence · Top-up flow (2C2P + reference matching)</div>
+  <h2 style="font-size:clamp(22px,2.8vw,36px)">Balance top-up: <span class="accent">“Top up 1,000 baht”</span></h2>
+  <div class="mini" style="margin-bottom:1.6vh">
+    <b>Design note:</b> top-up mirrors the QuickPay-label pattern proven in the YooMoney build — a unique <b>reference code (dep-&lt;id&gt;)</b> is embedded in the checkout; the 2C2P webhook carries it back, the gateway matches it idempotently. <b>No fee on top-up</b> — the platform fee applies at spend time.
+  </div>
+  <div class="seq">
+    <svg viewBox="0 0 1080 520" font-family="Segoe UI, sans-serif">
+      <defs>
+        <marker id="tArrP4" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#c2410c"/></marker>
+        <marker id="tArrD4" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b09a8c"/></marker>
+        <marker id="tArrM4" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b45309"/></marker>
+      </defs>
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="40" y="14" width="110" height="34" rx="10" fill="#fff5ec" stroke="#c2410c"/><text x="95" y="36" fill="#2b1a12">🧑 Sam</text>
+        <rect x="330" y="14" width="116" height="34" rx="10" fill="#fff3d6" stroke="#9a5b00"/><text x="388" y="36" fill="#2b1a12">⚡ Gateway</text>
+        <rect x="600" y="14" width="160" height="34" rx="10" fill="#fff5ec" stroke="#c2410c" stroke-width="2"/><text x="680" y="36" fill="#2b1a12">🏦 2C2P PGW</text>
+        <rect x="860" y="14" width="150" height="34" rx="10" fill="#eaf0ff" stroke="#4a6ee0"/><text x="935" y="36" fill="#2b1a12">📱 TrueMoney App</text>
+      </g>
+      <g stroke="#f0d9cc" stroke-dasharray="5 6">
+        <line x1="95" y1="48" x2="95" y2="492"/><line x1="388" y1="48" x2="388" y2="492"/>
+        <line x1="680" y1="48" x2="680" y2="492"/><line x1="935" y1="48" x2="935" y2="492"/>
+      </g>
+      <g font-size="12.5" fill="#2b1a12">
+        <line x1="95" y1="86" x2="384" y2="86" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP4)"/>
+        <text x="240" y="79" text-anchor="middle">🎙 “Top up 1,000 baht” (or widget auto-suggests when balance is low)</text>
+
+        <line x1="388" y1="124" x2="676" y2="124" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP4)"/>
+        <text x="532" y="117" text-anchor="middle">Payment Token API {amount: 1000 THB, channel: DPAY, reference: dep-a7f3}</text>
+
+        <line x1="680" y1="160" x2="392" y2="160" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP4)"/>
+        <text x="536" y="153" text-anchor="middle">paymentToken</text>
+
+        <line x1="388" y1="198" x2="99" y2="198" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD4)"/>
+        <text x="243" y="191" text-anchor="middle">QR / deep link shown to Sam</text>
+
+        <line x1="95" y1="236" x2="931" y2="236" stroke="#b09a8c" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tArrD4)"/>
+        <text x="513" y="229" text-anchor="middle">Sam confirms in TrueMoney app / SberPay-style wallet UI / card (user device, user consent)</text>
+
+        <line x1="935" y1="274" x2="392" y2="274" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP4)"/>
+        <text x="663" y="267" text-anchor="middle">webhook: payment success {invoiceNo, amount, reference: dep-a7f3}</text>
+
+        <rect x="300" y="294" width="420" height="40" rx="8" fill="#fffbe0" stroke="#9a5b00"/>
+        <text x="510" y="310" text-anchor="middle" fill="#7a4c00">reference matched → balance +1,000 THB · idempotent by reference</text>
+        <text x="510" y="326" text-anchor="middle" fill="#7a4c00">no fee on top-up — platform fee applies at spend time (Appendix B)</text>
+
+        <line x1="388" y1="368" x2="99" y2="368" stroke="#c2410c" stroke-width="2" marker-end="url(#tArrP4)"/>
+        <text x="243" y="361" text-anchor="middle">🔊 “Balance 1,000 THB — ready.”</text>
+
+        <rect x="180" y="400" width="720" height="46" rx="8" fill="#fff7f2" stroke="#ffe3c8"/>
+        <text x="540" y="418" text-anchor="middle" fill="#7d6a5e">Same pattern as Wallet-on-File callbacks (Appendix C) and reference-matched deposits —</text>
+        <text x="540" y="434" text-anchor="middle" fill="#7d6a5e">one reconciliation engine covers all three inflows: top-up, agent deposit, refund.</text>
+      </g>
+    </svg>
+    <div class="legend">
+      <span><span class="sw api"></span> API call</span>
+      <span><span class="sw data"></span> user action / consent (dashed)</span>
+      <span><span class="sw money"></span> money movement</span>
+    </div>
+  </div>
+</section>
+
+
+<div class="dots ui" id="dots"></div>
+<div class="hint ui">← → or click to navigate</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>go(i);dots.appendChild(d);});
+  function go(n){
+    if(n<0||n>=slides.length)return;
+    slides[cur].classList.remove('active');cur=n;
+    const s=slides[cur];
+    s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+    const labels=slides.map((_,i)=> i<10 ? (i+1)+' of 10' : (i===10 ? 'Backup' : 'Backup '+String.fromCharCode(65+i-11)));
+    document.getElementById('pageno').textContent=labels[cur];
+  }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);
+  });
+  addEventListener('click',e=>{ if(e.target.closest('a,button,.dots,.cjmwrap'))return; go(e.clientX>innerWidth/2?cur+1:cur-1); });
+  let tx=0;
+  addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));});
+  go(0);
+  function fitStages(){
+    document.querySelectorAll('.slide').forEach(s=>{
+      let st=s.querySelector('.stage');
+      if(!st){ st=document.createElement('div'); st.className='stage';
+        while(s.firstChild) st.appendChild(s.firstChild);
+        s.appendChild(st); }
+    });
+    document.querySelectorAll('.stage').forEach(st=>{
+      st.style.transform='none';
+      const sc=Math.min((innerWidth-24)/Math.max(st.offsetWidth,1),(innerHeight-24)/Math.max(st.offsetHeight,1),1.35);
+      st.style.transform='scale('+sc+')';
+    });
+  }
+  addEventListener('resize',fitStages);
+  setTimeout(fitStages,60);
+  (function(){
+    const cards=[...document.querySelectorAll('.cjmcard')];
+    const dots=[...document.querySelectorAll('.cjmwrap circle')];
+    let ci=0, tm=null;
+    function cshow(){
+      cards.forEach(c=>c.classList.remove('active'));
+      if(cards[ci]) cards[ci].classList.add('active');
+      dots.forEach((d,k)=>d.style.strokeWidth = k===ci ? '4' : '2.5');
+      const c=document.getElementById('cjmCnt'); if(c) c.textContent=(ci+1)+'/'+cards.length;
+    }
+    function cnext(){ ci=(ci+1)%cards.length; cshow(); }
+    document.querySelectorAll('[data-cjm]').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.cjm;
+      if(a==='next') cnext();
+      else if(a==='prev'){ ci=(ci-1+cards.length)%cards.length; cshow(); }
+      else { if(tm){clearInterval(tm); tm=null;} else { tm=setInterval(cnext,2600); } }
+    });
+    dots.forEach((d,k)=>d.addEventListener('click',()=>{ci=k;cshow();}));
+    cshow();
+  })();
+</script>
+</body>
+</html>
