@@ -7,4 +7,4 @@ psycopg2-binary==2.9.12
 pydantic-settings==2.16.4
 python-jose==3.5.0
 SQLAlchemy==2.0.52
-uvicorn==0.52.4
+uvicorn==0.56.0
