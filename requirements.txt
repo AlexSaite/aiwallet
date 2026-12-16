@@ -2,7 +2,7 @@
 # App runs on Python 3.12.
 fastapi==0.141.1
 fastmcp==4.1.2
-httpx==0.28.1
+httpx==0.29.0
 psycopg2-binary==2.9.12
 pydantic-settings==2.16.4
 python-jose==3.5.0
