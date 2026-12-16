@@ -3,7 +3,7 @@
 fastapi==0.141.1
 fastmcp==4.1.2
 httpx==0.28.1
-psycopg2-binary==2.9.12
+psycopg2-binary==2.9.13
 pydantic-settings==2.16.4
 python-jose==3.5.0
 SQLAlchemy==2.0.52
