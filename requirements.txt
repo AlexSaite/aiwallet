@@ -15,7 +15,7 @@ httpx==0.28.1
 idna==3.19
 psycopg2-binary==2.9.12
 pyasn1==0.6.5
-pycparser==3.0
+pycparser==3.12
 pydantic==2.14.4
 pydantic-settings==2.16.4
 pydantic_core==2.46.5
