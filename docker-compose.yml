@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ai_wallet
+      POSTGRES_USER: ai_wallet
+      POSTGRES_PASSWORD: CHANGE_ME
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai_wallet -d ai_wallet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://ai_wallet:CHANGE_ME@db:5432/ai_wallet
+      SECRET_KEY: CHANGE_ME_64_HEX_CHARS
+      CORS_ORIGINS: ""
+      ADMIN_USER_IDS: ""
+      APP_HOST: 127.0.0.1
+      APP_PORT: "8000"
+      DEBUG: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  # Optional local LLM: docker compose --profile ollama up
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  pgdata:
+  ollama_data:

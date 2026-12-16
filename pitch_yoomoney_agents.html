@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Платежи для эпохи агентов — питч для ЮMoney</title>
+<style>
+  :root{
+    --bg:#0d0a1a; --bg2:#161028; --card:#1d1535; --line:#322557;
+    --txt:#efeaff; --dim:#a79cc8; --accent:#8b5cf6; --accent2:#c084fc;
+    --gold:#ffd54a; --green:#34d399; --pink:#f472b6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%; overflow:hidden; background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  .deck{position:relative; width:100%; height:100%}
+  .slide{position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:4vh 7vw;
+    opacity:0; visibility:hidden; transform:translateX(40px);
+    transition:opacity .5s ease, transform .5s ease, visibility .5s}
+  .slide.active{opacity:1; visibility:visible; transform:none; z-index:2}
+  .slide::before{content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(60% 55% at 75% 20%, rgba(139,92,246,.14), transparent 70%),
+               radial-gradient(45% 45% at 15% 85%, rgba(192,132,252,.10), transparent 70%)}
+  h1{font-size:clamp(34px,5.2vw,72px); line-height:1.08; font-weight:800; letter-spacing:-.02em}
+  h2{font-size:clamp(26px,3.6vw,46px); font-weight:800; margin-bottom:2.2vh; letter-spacing:-.01em}
+  .sub{color:var(--dim); font-size:clamp(15px,1.5vw,21px); line-height:1.5}
+  .accent{color:var(--accent2)} .gold{color:var(--gold)}
+  .kicker{display:inline-block; padding:.35em 1em; border:1px solid var(--accent);
+    border-radius:999px; color:var(--accent2); font-size:clamp(11px,1vw,14px);
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:3vh; background:rgba(139,92,246,.08)}
+  /* generic reveal animation bound to active slide */
+  .slide .rv{opacity:0; transform:translateY(18px)}
+  .slide.active .rv{animation:rv .6s ease forwards}
+  .slide.active .rv:nth-of-type(1),.slide.active .d1{animation-delay:.15s}
+  .d1{animation-delay:.15s!important}.d2{animation-delay:.45s!important}
+  .d3{animation-delay:.75s!important}.d4{animation-delay:1.05s!important}
+  .d5{animation-delay:1.35s!important}.d6{animation-delay:1.65s!important}
+  .d7{animation-delay:1.95s!important}
+  @keyframes rv{to{opacity:1; transform:none}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.45)}50%{box-shadow:0 0 0 18px rgba(139,92,246,0)}}
+  @keyframes dashmove{to{stroke-dashoffset:-28}}
+  @keyframes travel1{0%{left:0; opacity:0}8%{opacity:1}92%{opacity:1}100%{left:calc(100% - 14px); opacity:0}}
+  @keyframes pop{0%{opacity:0; transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1; transform:scale(1)}}
+  @keyframes typing{0%,60%,100%{transform:translateY(0); opacity:.4}30%{opacity:1}}
+  @keyframes gradmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  /* ---------- title ---------- */
+  .title-emoji{font-size:clamp(44px,6vw,84px); margin-bottom:2vh; animation:floaty 4s ease-in-out infinite}
+  .grad{background:linear-gradient(90deg,#c084fc,#8b5cf6,#60a5fa,#c084fc); background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:gradmove 7s ease infinite}
+  .contacts{margin-top:5vh; display:flex; gap:2.2vw; flex-wrap:wrap; justify-content:center}
+  .contact-chip{background:var(--card); border:1px dashed var(--gold); border-radius:14px;
+    padding:12px 22px; font-size:clamp(13px,1.2vw,17px)}
+  .contact-chip b{color:var(--gold)}
+  .ph{color:var(--gold); border-bottom:1px dashed var(--gold)}
+  /* ---------- cards / grids ---------- */
+  .grid{display:grid; gap:1.6vw; width:100%; max-width:1500px}
+  .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:2.6vh 1.6vw; position:relative; overflow:hidden}
+  .card .big{font-size:clamp(28px,3.4vw,52px); font-weight:800; color:var(--accent2)}
+  .card .lbl{color:var(--dim); font-size:clamp(12px,1.1vw,16px); margin-top:.6vh; line-height:1.45}
+  .card .ico{font-size:clamp(24px,2.6vw,40px); margin-bottom:1vh; display:block}
+  .card.hl{border-color:var(--accent); box-shadow:0 0 40px rgba(139,92,246,.15)}
+  .slide.active .card{opacity:0; animation:pop .55s ease forwards}
+  .slide.active .grid .card:nth-child(1){animation-delay:.2s}
+  .slide.active .grid .card:nth-child(2){animation-delay:.45s}
+  .slide.active .grid .card:nth-child(3){animation-delay:.7s}
+  .slide.active .grid .card:nth-child(4){animation-delay:.95s}
+  /* ---------- flow / CJM ---------- */
+  .flow{position:relative; width:100%; max-width:1500px; margin-top:3vh}
+  .flow-row{display:grid; grid-template-columns:1fr 6.5% 1fr 6.5% 1fr 6.5% 1fr 6.5% 1fr; align-items:start}
+  .node{text-align:center}
+  .node .bub{width:clamp(74px,7.6vw,116px); height:clamp(74px,7.6vw,116px); margin:0 auto;
+    border-radius:26px; background:var(--card); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(30px,3.4vw,52px); position:relative}
+  .node.ym .bub{border-color:var(--accent); background:linear-gradient(160deg,#241640,#1d1535);
+    animation:pulseGlow 2.4s ease infinite}
+  .node .cap{margin-top:1.2vh; font-weight:700; font-size:clamp(13px,1.25vw,19px)}
+  .node .s{color:var(--dim); font-size:clamp(10px,.95vw,14px); margin-top:.3vh; line-height:1.35}
+  .conn{position:relative; height:2px; margin-top:calc(clamp(74px,7.6vw,116px)/2); width:100%;
+    background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent)}
+  .conn svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
+  .conn svg line{stroke:var(--accent); stroke-width:2; stroke-dasharray:10 18;
+    animation:dashmove 1s linear infinite; vector-effect:non-scaling-stroke}
+  .pl{position:absolute; top:-6px; width:14px; height:14px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 14px 4px rgba(255,213,74,.55); opacity:0; z-index:3}
+  .slide.active .pl{animation:travel 2.2s cubic-bezier(.45,.05,.55,.95) infinite}
+  .slide.active .conn:nth-of-type(1) .pl,.slide.active .pl1{animation-delay:.3s}
+  .pl2{animation-delay:1.4s!important} .pl3{animation-delay:2.5s!important} .pl4{animation-delay:3.6s!important}
+  @keyframes travel{0%{left:0; opacity:0}10%{opacity:1}90%{opacity:1}100%{left:calc(100% - 14px); opacity:0}}
+  .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:1vw; width:100%;
+    max-width:1500px; margin-top:4.5vh}
+  .step{background:rgba(29,21,53,.7); border:1px solid var(--line); border-radius:14px;
+    padding:1.6vh 1vw; font-size:clamp(11px,1.05vw,15px); color:var(--dim); line-height:1.45; opacity:0}
+  .step b{color:var(--txt); display:block; margin-bottom:.4vh; font-size:1.05em}
+  .step .n{display:inline-flex; width:1.7em; height:1.7em; align-items:center; justify-content:center;
+    background:var(--accent); border-radius:50%; font-weight:800; color:#fff; margin-right:.5em;
+    font-size:.9em}
+  .slide.active .step{animation:pop .5s ease forwards}
+  .slide.active .step:nth-child(1){animation-delay:.4s}
+  .slide.active .step:nth-child(2){animation-delay:1.5s}
+  .slide.active .step:nth-child(3){animation-delay:2.6s}
+  .slide.active .step:nth-child(4){animation-delay:3.7s}
+  .slide.active .step:nth-child(5){animation-delay:4.8s}
+  /* ---------- chat ---------- */
+  .chat-wrap{display:grid; grid-template-columns:1.05fr .95fr; gap:3vw; width:100%; max-width:1500px; align-items:center}
+  .phone{background:#000; border-radius:34px; padding:14px; width:min(360px,26vw);
+    box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--line); margin:0 auto;
+    animation:floaty 6s ease-in-out infinite}
+  .screen{background:linear-gradient(180deg,#171130,#100b22); border-radius:24px; padding:16px; min-height:380px; display:flex; flex-direction:column; gap:12px}
+  .screen .head{display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+  .ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex;align-items:center;justify-content:center; font-size:18px}
+  .head .t{font-weight:700; font-size:14px} .head .s{font-size:11px; color:var(--green)}
+  .msg{max-width:82%; padding:10px 13px; border-radius:16px; font-size:13px; line-height:1.45; opacity:0}
+  .slide.active .msg{animation:pop .5s ease forwards}
+  .msg.u{align-self:flex-end; background:var(--accent); border-bottom-right-radius:4px}
+  .msg.a{align-self:flex-start; background:#241a44; border-bottom-left-radius:4px}
+  .slide.active .msg1{animation-delay:.6s}.slide.active .msg2{animation-delay:1.6s}
+  .slide.active .msg3{animation-delay:3.4s}
+  .typing{align-self:flex-start; display:flex; gap:4px; padding:12px 14px; background:#241a44; border-radius:16px; border-bottom-left-radius:4px; opacity:0}
+  .slide.active .typing{animation:pop .4s ease forwards; animation-delay:2.3s}
+  .slide.active .typing{animation-name:pop}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--dim);animation:typing 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  .msg .ok{color:var(--green); font-weight:700}
+  .msg .amt{color:var(--gold); font-weight:700}
+  .receipt{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:2.4vh 1.6vw}
+  .receipt .row{display:flex; justify-content:space-between; padding:1.1vh 0; border-bottom:1px dashed var(--line); font-size:clamp(12px,1.1vw,16px)}
+  .receipt .row:last-child{border:none}
+  .receipt .row b{color:var(--gold)}
+  /* ---------- timeline ---------- */
+  .tl{width:100%; max-width:1500px; position:relative; margin-top:4vh}
+  .tl-line{position:absolute; top:24px; left:2%; right:2%; height:3px; border-radius:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2),var(--gold)); background-size:200% 100%;
+    animation:gradmove 6s linear infinite}
+  .tl-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1.4vw; position:relative}
+  .tl-item{padding-top:52px; position:relative; opacity:0}
+  .slide.active .tl-item{animation:pop .55s ease forwards}
+  .slide.active .tl-item:nth-child(1){animation-delay:.3s}
+  .slide.active .tl-item:nth-child(2){animation-delay:.7s}
+  .slide.active .tl-item:nth-child(3){animation-delay:1.1s}
+  .slide.active .tl-item:nth-child(4){animation-delay:1.5s}
+  .tl-dot{position:absolute; top:14px; left:0; width:22px; height:22px; border-radius:50%;
+    background:var(--bg); border:3px solid var(--accent2)}
+  .tl-item.done .tl-dot{background:var(--green); border-color:var(--green)}
+  .tl-item h3{font-size:clamp(15px,1.5vw,22px); margin-bottom:.8vh}
+  .tl-item p{color:var(--dim); font-size:clamp(12px,1.05vw,15px); line-height:1.5}
+  .badge-done{display:inline-block; margin-top:1vh; padding:.25em .9em; border-radius:999px;
+    background:rgba(52,211,153,.12); color:var(--green); font-size:clamp(10px,.9vw,13px); border:1px solid rgba(52,211,153,.4)}
+  /* ---------- ask ---------- */
+  .ask-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:1.4vw; width:100%; max-width:1500px; margin-top:2vh}
+  /* ---------- UNIDO canvas ---------- */
+  .cv{display:grid; gap:1.2vw; width:100%; max-width:1500px}
+  .cv.g22{grid-template-columns:1fr 1fr}
+  .cv.g4c{grid-template-columns:repeat(4,1fr)}
+  .cvb{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:2vh 1.3vw; position:relative; opacity:0}
+  .slide.active .cvb{animation:pop .55s ease forwards}
+  .cvb .sec{position:absolute; top:-11px; left:14px; background:var(--accent); color:#fff;
+    font-size:11px; font-weight:800; padding:2px 10px; border-radius:999px; letter-spacing:.05em}
+  .cvb h3{font-size:clamp(14px,1.45vw,21px); margin:.6vh 0 1vh}
+  .cvb ul{list-style:none}
+  .cvb li{padding:.45vh 0; font-size:clamp(11px,1.05vw,15px); color:var(--dim); line-height:1.45; display:flex; justify-content:space-between; gap:.8vw; border-bottom:1px dashed rgba(50,37,87,.6)}
+  .cvb li:last-child{border:none}
+  .cvb li b{color:var(--txt); white-space:nowrap; text-align:right}
+  .slide.active .cv .cvb:nth-child(1){animation-delay:.2s}
+  .slide.active .cv .cvb:nth-child(2){animation-delay:.45s}
+  .slide.active .cv .cvb:nth-child(3){animation-delay:.7s}
+  .slide.active .cv .cvb:nth-child(4){animation-delay:.95s}
+  /* ---------- bars ---------- */
+  .bars{display:flex; align-items:flex-end; gap:2.2vw; height:clamp(120px,17vh,200px);
+    padding:0 1vw; border-bottom:2px solid var(--line); width:100%}
+  .barw{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%}
+  .barv{color:var(--gold); font-weight:800; font-size:clamp(13px,1.3vw,20px); margin-bottom:6px; opacity:0}
+  .bar{width:100%; max-width:110px; border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,var(--accent2),var(--accent)); opacity:0;
+    transform-origin:bottom; transform:scaleY(0)}
+  .slide.active .bar{animation:grow .8s ease forwards}
+  .slide.active .barv{animation:rv .5s ease forwards}
+  .slide.active .bw1 .bar{animation-delay:.4s}.slide.active .bw1 .barv{animation-delay:1.1s}
+  .slide.active .bw2 .bar{animation-delay:.7s}.slide.active .bw2 .barv{animation-delay:1.4s}
+  .slide.active .bw3 .bar{animation-delay:1s}.slide.active .bw3 .barv{animation-delay:1.7s}
+  @keyframes grow{to{opacity:1; transform:scaleY(1)}}
+  .barx{display:flex; gap:2.2vw; width:100%; padding:0 1vw; margin-top:8px}
+  .barx div{flex:1; text-align:center; color:var(--dim); font-size:clamp(11px,1vw,14px)}
+  .barx b{display:block; color:var(--txt)}
+  /* ---------- matrix ---------- */
+  table.mx{border-collapse:collapse; width:100%; font-size:clamp(11px,1.05vw,15px)}
+  table.mx th, table.mx td{border:1px solid var(--line); padding:1vh .8vw; text-align:center; color:var(--dim)}
+  table.mx th{color:var(--txt); background:rgba(139,92,246,.10)}
+  table.mx td.base{background:rgba(255,213,74,.14); color:var(--gold); font-weight:800}
+  .askbox{background:linear-gradient(140deg,rgba(139,92,246,.22),rgba(255,213,74,.10));
+    border:2px solid var(--gold); border-radius:18px; padding:2.2vh 2vw; text-align:center; opacity:0}
+  .slide.active .askbox{animation:pop .6s ease forwards; animation-delay:1.9s}
+  .askbox .sum{font-size:clamp(30px,4vw,58px); font-weight:900; color:var(--gold)}
+  .askbox .vs{display:flex; gap:1.4vw; justify-content:center; margin-top:1.6vh; flex-wrap:wrap}
+  .askbox .vs div{background:rgba(13,10,26,.55); border:1px solid var(--line); border-radius:12px; padding:.9vh 1.2vw; font-size:clamp(11px,1.05vw,14px); color:var(--dim)}
+  .askbox .vs b{color:var(--txt)}
+  /* ---------- ui bits ---------- */
+  .dots{position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:flex; gap:9px; z-index:50}
+  .dots i{width:9px; height:9px; border-radius:50%; background:var(--line); cursor:pointer; transition:.3s}
+  .dots i.on{background:var(--accent2); transform:scale(1.35)}
+  .pageno{position:fixed; top:20px; right:28px; color:var(--dim); font-size:13px; z-index:50}
+  .brand{position:fixed; top:20px; left:28px; color:var(--dim); font-size:13px; z-index:50; letter-spacing:.06em}
+  .brand b{color:var(--accent2)}
+  .hint{position:fixed; bottom:22px; right:28px; color:var(--dim); font-size:12px; z-index:50; opacity:.7}
+  .foot-note{margin-top:3vh; color:var(--dim); font-size:clamp(11px,1vw,14px)}
+  ul.tick{list-style:none; text-align:left; width:100%}
+  ul.tick li{padding:1vh 0 1vh 2.2em; position:relative; color:var(--txt); font-size:clamp(13px,1.35vw,19px); line-height:1.5; opacity:0}
+  .slide.active ul.tick li{animation:rv .5s ease forwards}
+  ul.tick li::before{content:"✓"; position:absolute; left:0; top:1vh; color:var(--green); font-weight:800; font-size:1.1em}
+  .slide.active ul.tick li:nth-child(1){animation-delay:.3s}
+  .slide.active ul.tick li:nth-child(2){animation-delay:.55s}
+  .slide.active ul.tick li:nth-child(3){animation-delay:.8s}
+  .slide.active ul.tick li:nth-child(4){animation-delay:1.05s}
+  .slide.active ul.tick li:nth-child(5){animation-delay:1.3s}
+  .slide.active ul.tick li:nth-child(6){animation-delay:1.55s}
+</style>
+</head>
+<body>
+<div class="brand"><b>ЮMoney</b> × agents · питч</div>
+<div class="pageno" id="pageno">1 / 10</div>
+<div class="deck" id="deck">
+
+<!-- ============ 1. TITLE ============ -->
+<section class="slide active">
+  <div class="title-emoji">🤖💳</div>
+  <div class="kicker">Партнёрское предложение</div>
+  <h1>Платежи для <span class="grad">эпохи агентов</span></h1>
+  <p class="sub" style="margin-top:3vh; max-width:900px; text-align:center">
+    AI-агенты приходят в повседневную жизнь: покупают, пополняют, оплачивают.<br>
+    <b class="gold">ЮMoney</b> — готовая платёжная рельса для них. Мы построили работающий прототип<br>на вашем Wallet API — и покажем, как это масштабируется.
+  </p>
+  <div class="contacts">
+    <div class="contact-chip rv d3"><b>Автор:</b> <span class="ph">[Ваше имя Фамилия]</span></div>
+    <div class="contact-chip rv d4"><b>Telegram:</b> <span class="ph">[@username]</span></div>
+    <div class="contact-chip rv d5"><b>Email:</b> <span class="ph">[you@example.com]</span></div>
+    <div class="contact-chip rv d6"><b>Телефон:</b> <span class="ph">[+7 ___ ___-__-__]</span></div>
+  </div>
+</section>
+
+<!-- ============ 2. WAVE ============ -->
+<section class="slide">
+  <div class="kicker">Волна, которая уже идёт</div>
+  <h2>Агенты выходят из демо-залов <span class="accent">в обычную жизнь</span></h2>
+  <p class="sub" style="margin-bottom:3.5vh">За последние два года агентные сценарии стали массовой инженерной реальностью:</p>
+  <div class="grid g3">
+    <div class="card"><span class="ico">🔌</span><div class="big">MCP</div>
+      <div class="lbl">Открытый протокол «агент ↔ инструменты» стал де-факто стандартом индустрии — его поддерживают все крупные AI-платформы. Агент, умеющий платить, — вопрос одной интеграции.</div></div>
+    <div class="card"><span class="ico">🛒</span><div class="big">Agentic commerce</div>
+      <div class="lbl">Мировые платёжные гиганты запускают агентные платёжные программы: делегирование покупок агенту, машинные «кошельки», протоколы машинных платежей (x402 и др.).</div></div>
+    <div class="card"><span class="ico">🏠</span><div class="big">Бытовые задачи</div>
+      <div class="lbl">«Оплати телефон маме», «купи подарок другу в ВК», «продли подписку» — типовые повседневные действия, которые агент выполняет сам, по одной фразе в чате.</div></div>
+  </div>
+  <p class="foot-note rv d5">Но есть узкое место 👉 у агента нет ни рук, ни карты. <b class="gold">Платежи — последний несобранный слой.</b></p>
+</section>
+
+<!-- ============ 3. YOOMONEY ASSETS ============ -->
+<section class="slide">
+  <div class="kicker">Активы ЮMoney</div>
+  <h2>Вы <span class="accent">уже построили</span> платёжную рельсу для агентов</h2>
+  <p class="sub" style="margin-bottom:3vh">Всё нужное агентам есть в Wallet API — осталось собрать пазл и назвать это продуктом:</p>
+  <div class="grid g4">
+    <div class="card"><span class="ico">👛</span><div class="big">60 млн</div><div class="lbl">зарегистрированных кошельков, лицензия ЦБ РФ № 3510-К, 25+ лет истории (с 1998 года)</div></div>
+    <div class="card"><span class="ico">🧩</span><div class="big">OAuth 2.0</div><div class="lbl">готовый делегированный доступ — агент действует с явного разрешения пользователя, scope-модель уже есть</div></div>
+    <div class="card"><span class="ico">🏪</span><div class="big">Showcase</div><div class="lbl">тысячи мерчантов единым каталогом: мобильные операторы, ЖКХ, интернет, ВК, любые компании по ИНН — платежи по JSON-формам</div></div>
+    <div class="card"><span class="ico">🔗</span><div class="big">QuickPay</div><div class="lbl">платёжные ссылки с метками (label) — человек пополняет баланс в 2 клика картой/СБП/кошельком, платёж автосопоставляется</div></div>
+  </div>
+  <p class="foot-note rv d5">Источники: yookassa.ru/about, monito.com/ru/obzor/yoomoney, github.com/yoomoney, habr.com (блог ЮMoney + сообщество), docs Wallet API</p>
+</section>
+
+<!-- ============ 4. GAP ============ -->
+<section class="slide">
+  <div class="kicker">Разрыв на рынке</div>
+  <h2>Мировой тренд есть — <span class="accent">в России рельсы для агентов ещё никто не собрал</span></h2>
+  <div style="max-width:1100px; margin-top:2vh" class="grid g2">
+    <div class="card"><span class="ico">🌍</span><div class="lbl" style="font-size:clamp(13px,1.25vw,18px)">
+      Visa Intelligent Commerce, Mastercard Agent Pay, x402 — мировой рынок уже проектирует<br><b class="gold">«платежи, где решение принимает агент»</b>. В РФ этот слой пуст.</div></div>
+    <div class="card"><span class="ico">🎯</span><div class="lbl" style="font-size:clamp(13px,1.25vw,18px)">
+      Кто займёт его первым — задаст стандарт: каталог мерчантов для агентов, агентные scope'ы,<br><b class="gold">статус «платёжной системы для AI» в России</b>.</div></div>
+  </div>
+  <p class="sub rv d4" style="margin-top:4vh; text-align:center">ЮMoney — единственный игрок в РФ, у которого <b>уже есть</b> все компоненты.<br>Не хватает одного — <b class="gold">агентного слоя сверху. Мы его собрали.</b></p>
+</section>
+
+<!-- ============ 5. LIVE DEMO / CHAT ============ -->
+<section class="slide">
+  <div class="kicker">Живой прототип, проведён на боевых деньгах</div>
+  <h2>Один запрос в чате — <span class="accent">платёж проведён</span></h2>
+  <div class="chat-wrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="head"><div class="ava">🤖</div><div><div class="t">AI-ассистент</div><div class="s">онлайн</div></div></div>
+        <div class="msg u msg1">пополни телефон +7 926 512-33-77,<br>оператор МегаФон, 20 рублей</div>
+        <div class="typing"><i></i><i></i><i></i></div>
+        <div class="msg a msg3">✅ Готово!<br>МегаФон, +7 926 512-33-77<br>Зачислено: <span class="amt">20,00 ₽</span><br>Остаток на балансе: 160,00 ₽</div>
+      </div>
+    </div>
+    <div>
+      <ul class="tick">
+        <li>Агент сам нашёл мерчанта в <b>showcase-каталоге</b> ЮMoney (МегаФон = pattern 337)</li>
+        <li>Сам заполнил платёжную форму и провёл <b>request-payment → process-payment</b></li>
+        <li>Платёж прошёл с реального кошелька — операция видна в <b>operation-history</b></li>
+        <li>Агент работает через <b>MCP-протокол</b> — подключается к любому AI-клиенту за минуты</li>
+        <li>Комиссия платформы <b>удерживается автоматически</b> — бизнес-модель встроена в протокол</li>
+        <li>Полный цикл — <b>секунды</b>, без приложений, карт в руках и человеков-операторов</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. RU DEMAND PROVEN (HABR) ============ -->
+<section class="slide">
+  <div class="kicker">Спрос доказан сообществом</div>
+  <h2>Платежи через чат-боты на API ЮMoney — <span class="accent">уже массовый паттерн в РФ</span></h2>
+  <p class="sub" style="margin-bottom:3vh">Habr, 2021–2024: сообщество годами прикручивает ЮMoney к Telegram-ботам — туториалы с сотнями тысяч просмотров, готовые библиотеки Python и C#:</p>
+  <div class="grid g4">
+    <div class="card"><span class="ico">👁</span><div class="big">88 000</div><div class="lbl">просмотров гайда «Принимаем платежи в Telegram через API Yoomoney» (Python, 2021) — автор написал библиотеку с нуля</div></div>
+    <div class="card"><span class="ico">👁</span><div class="big">80 000</div><div class="lbl">«Платёжная система в Telegram» (Selectel): ЮMoney — первый названный шлюз для РФ наряду со Stripe</div></div>
+    <div class="card"><span class="ico">👁</span><div class="big">74 000</div><div class="lbl">«Платежи через ботов в Telegram» (OTUS): «платформа, которая уже часть повседневной жизни миллионов»</div></div>
+    <div class="card"><span class="ico">🧰</span><div class="big">420 000+</div><div class="lbl">суммарно просмотров статей о платежах в чат-ботах (2021–2024); 6+ гайдов и библиотек от сообщества</div></div>
+  </div>
+  <p class="sub rv d5" style="margin-top:3.5vh; text-align:center">
+    Но во всех этих гайдах платит <b>человек</b>: кнопка → подтверждение → ожидание.<br>
+    <b class="gold">Мы сделали следующий шаг той же лестницы — убрали кнопку.</b>
+  </p>
+  <p class="foot-note rv d6">habr.com: статьи 558924, 772628, 774818, 729856, 751930, 836604, 781194, 750656 + инженерный блог ЮMoney (Contract-First, DWH, нагрузочное тестирование)</p>
+</section>
+
+<!-- ============ 7. CJM ANIMATED ============ -->
+<section class="slide">
+  <div class="kicker">Пользовательский путь — happy path</div>
+  <h2>CJM: <span class="accent">от фразы до зачисления</span> — за 5 шагов</h2>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node"><div class="bub">👩</div><div class="cap">Алиса</div><div class="s">формулирует желание</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl1"></span></div>
+      <div class="node"><div class="bub">🤖</div><div class="cap">AI-агент</div><div class="s">понимает и действует</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl2"></span></div>
+      <div class="node"><div class="bub">⚡</div><div class="cap">Gateway</div><div class="s">баланс · комиссия · лимиты</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl3"></span></div>
+      <div class="node ym"><div class="bub">💜</div><div class="cap">ЮMoney</div><div class="s">Wallet API · showcase</div></div>
+      <div class="conn"><svg preserveAspectRatio="none" viewBox="0 0 100 2"><line x1="0" y1="1" x2="100" y2="1"/></svg><span class="pl pl4"></span></div>
+      <div class="node"><div class="bub">📱</div><div class="cap">МегаФон</div><div class="s">услуга оказана</div></div>
+    </div>
+    <div class="steps">
+      <div class="step"><b><span class="n">1</span>Запрос</b>«Пополни телефон мужа на 500 ₽» — обычное сообщение в чате, без приложения</div>
+      <div class="step"><b><span class="n">2</span>Действие агента</b>Агент находит мерчанта, валидирует форму, резервирует сумму с баланса</div>
+      <div class="step"><b><span class="n">3</span>Платёж</b>request-payment → process-payment: idempotentно, с учётом лимитов и комиссии</div>
+      <div class="step"><b><span class="n">4</span>Рельса ЮMoney</b>Операция в истории, средства уходят мерчанту — ЮMoney зарабатывает на каждом агентском платеже</div>
+      <div class="step"><b><span class="n">5</span>Результат</b>Услуга оказана, Алиса получила уведомление. Всё. Человек — только пожелал.</div>
+    </div>
+  </div>
+  <p class="foot-note rv d7">Золотая точка бежит по цепочке — деньги идут слева направо, комиссия оседает в узле «Gateway».</p>
+</section>
+
+<!-- ============ 7. HOW / BUSINESS MODEL ============ -->
+<section class="slide">
+  <div class="kicker">Как это устроено</div>
+  <h2>Простая экономика: <span class="accent">prepaid + комиссия</span></h2>
+  <div class="grid g3" style="margin-top:2vh">
+    <div class="card"><span class="ico">📥</span><div class="big">1. Депозит</div>
+      <div class="lbl">Человек (или чужой агент со своим кошельком) пополняет баланс платформы:<br><b>QuickPay-ссылка с меткой</b> — карта/СБП/кошелёк в 2 клика, платёж сопоставляется автоматически.</div></div>
+    <div class="card"><span class="ico">⚙️</span><div class="big">2. Исполнение</div>
+      <div class="lbl">Агент запрашивает платёж: gateway проверяет баланс и лимиты, идемпотентно проводит платеж через Wallet API, пишет каждую операцию в ledger.</div></div>
+    <div class="card hl"><span class="ico">💰</span><div class="big">3. Комиссия</div>
+      <div class="lbl">С каждого платежа удерживается <b>max(2%, 10 ₽)</b> — и остаётся в экосистеме.<br>Чем больше агентов — тем больше транзакций проходит <b>через ЮMoney</b>.</div></div>
+  </div>
+  <p class="sub rv d5" style="margin-top:3.5vh; text-align:center">Все стороны выигрывают: человек экономит время · агент-платформа получает доход · <b class="gold">ЮMoney — новый класс транзакций</b></p>
+</section>
+
+<!-- ============ 8. ECOSYSTEM ============ -->
+<section class="slide">
+  <div class="kicker">Что это даёт ЮMoney</div>
+  <h2>Showcase становится <span class="accent">«app store» для агентских платежей</span></h2>
+  <div class="grid g4" style="margin-top:2vh">
+    <div class="card"><span class="ico">📈</span><div class="big">Объём</div><div class="lbl">Каждый агент — источник регулярных микроплатежей: телефон, ЖКХ, подписки, подарки. Тысячи агентов × повседневные нужды</div></div>
+    <div class="card"><span class="ico">🧲</span><div class="big">Разработчики</div><div class="lbl">MCP-сервер и well-known манифест — интеграция за минуты. OSS-культура ЮMoney на GitHub получает флагманский агентный кейс</div></div>
+    <div class="card"><span class="ico">🏬</span><div class="big">Мерчанты</div><div class="lbl">Showcase-каталог — готовый «агентный канал» продаж для мерчантов. Новая витрина без изменений у мерчанта</div></div>
+    <div class="card"><span class="ico">🛡️</span><div class="big">Стандарт</div><div class="lbl">Агентные scope'ы, лимиты и правила — кто определит их первым в РФ, задаст отраслевой стандарт. Логичный автор — ЮMoney</div></div>
+  </div>
+  <p class="foot-note rv d5">Прототип доказывает: инфраструктуры ЮMoney достаточно, чтобы запустить это <b>уже сейчас</b>.</p>
+</section>
+
+<!-- ============ 9. ROADMAP / ASK ============ -->
+<section class="slide">
+  <div class="kicker">Дорожная карта</div>
+  <h2>От прототипа — к <span class="accent">агентной платёжной платформе</span></h2>
+  <div class="tl">
+    <div class="tl-line"></div>
+    <div class="tl-grid">
+      <div class="tl-item done"><div class="tl-dot"></div><h3>Сейчас — работает</h3>
+        <p>Живой прототип: чат-агент платит за телефон, gateway с комиссией, MCP-сервер, QuickPay-депозиты. Проведены реальные платежи.</p>
+        <span class="badge-done">✓ Готово</span></div>
+      <div class="tl-item"><div class="tl-dot"></div><h3>Ближайший шаг</h3>
+        <p>Публичный MCP-сервер + каталог агентских возможностей на стороне ЮMoney. Пилоты с 2–3 агентными платформами.</p></div>
+      <div class="tl-item"><div class="tl-dot"></div><h3>Продуктизация</h3>
+        <p>Агентные scope'ы и лимиты в Wallet API, вебхуки для агентов, агентный раздел в приложении ЮMoney, SDK.</p></div>
+      <div class="tl-item"><div class="tl-dot"></div><h3>Стандарт</h3>
+        <p>ЮMoney = платёжная система для AI-агентов России. Комиссионная экосистема платформ-фасилитаторов.</p></div>
+    </div>
+  </div>
+  <p class="sub rv d6" style="margin-top:4vh; text-align:center">Что просим: <b class="gold">рабочую встречу</b> с продуктовой командой Wallet API → договориться о пилоте и агентном scope</p>
+</section>
+
+<!-- ============ 10. CANVAS I: PRODUCT & MARKET (UNIDO 1-4) ============ -->
+<section class="slide">
+  <div class="kicker">Product Canvas · стандарты UNIDO · часть 1</div>
+  <h2>Продукт и рынок: <span class="accent">метрики проекта</span></h2>
+  <div class="cv g22" style="margin-top:3vh">
+    <div class="cvb"><span class="sec">§1 Резюме</span><h3>Проект в одной строке</h3>
+      <ul>
+        <li>Статус<b>прототип работает на реальных деньгах</b></li>
+        <li>Монетизация<b>max(2%, 10 ₽) с платежа</b></li>
+        <li>Что просим<b>пилот с командой Wallet API</b></li>
+        <li>Горизонт<b>3 года до 6 млн транзакций/год</b></li>
+      </ul></div>
+    <div class="cvb"><span class="sec">§2 Отрасль</span><h3>Описание отрасли</h3>
+      <ul>
+        <li>Кошельков ЮMoney<b>60 млн</b></li>
+        <li>Лицензия ЦБ РФ<b>№ 3510-К</b></li>
+        <li>Агентные платежи в РФ<b>слой пуст — ниша свободна</b></li>
+        <li>Мировой аналог<b>Visa / MC agentic, x402</b></li>
+      </ul></div>
+    <div class="cvb"><span class="sec">§3 Продукция</span><h3>Технология (услуга)</h3>
+      <ul>
+        <li>Готовность<b>MVP жив: REST + MCP, 10 тулз</b></li>
+        <li>Покрытие услуг<b>showcase: телефон, ВК, ЖКХ, по ИНН</b></li>
+        <li>Надёжность<b>идемпотентность, ledger, лимиты</b></li>
+        <li>Депозиты людей<b>QuickPay-ссылка с меткой</b></li>
+      </ul></div>
+    <div class="cvb"><span class="sec">§4 Маркетинг и сбыт</span><h3>Канал и спрос</h3>
+      <ul>
+        <li>Канал сбыта<b>агентные платформы, MCP-реестры, Telegram</b></li>
+        <li>Спрос доказан<b>420 000+ просм. статей на Habr</b></li>
+        <li>Цепочка сбыта<b>агент → gateway → showcase ЮMoney</b></li>
+        <li>Конкуренты в РФ<b>нет собранного решения</b></li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ============ 11. CANVAS II: TECH & ORG (UNIDO 5-6) ============ -->
+<section class="slide">
+  <div class="kicker">Product Canvas · стандарты UNIDO · часть 2</div>
+  <h2>Технология и организация: <span class="accent">план исполнения</span></h2>
+  <div class="cv g22" style="margin-top:3vh">
+    <div class="cvb"><span class="sec">§5 Производственный план</span><h3>Технология и издержки</h3>
+      <ul>
+        <li>Стек<b>FastAPI · PostgreSQL · Ollama · MCP</b></li>
+        <li>Команда поддержки<b>1.5 → 3 → 6 FTE (год 1→3)</b></li>
+        <li>Постоянные затраты<b>1.8 → 3.6 → 7.2 млн ₽/год</b></li>
+        <li>Переменные издержки<b>15% выручки (партнёрский поток)</b></li>
+        <li>Себестоимость транзакции<b>~5 ₽ и падает с ростом</b></li>
+      </ul></div>
+    <div class="cvb"><span class="sec">§6 Организационный план</span><h3>Команда и график</h3>
+      <ul>
+        <li>Продавец технологии<b>разработчик-владелец прототипа</b></li>
+        <li>Передача<b>документация, код, финмодель, пилот-сопровождение</b></li>
+        <li>График интеграции<b>3–6 месяцев до пром-запуска</b></li>
+        <li>Роль ЮMoney<b>продукт, комплаенс, каталог мерчантов</b></li>
+        <li>Мотивация автора<b>миноритарная доля / royalty — предмет переговоров</b></li>
+      </ul></div>
+  </div>
+  <p class="foot-note rv d5">Time-to-market — ноль: сервис уже принимает реальные платежи (прототип на Wallet API, проведены боевые операции).</p>
+</section>
+
+<!-- ============ 12. FINANCE (UNIDO 7-9) ============ -->
+<section class="slide">
+  <div class="kicker">Financial Plan · стандарты UNIDO §7–9 · модель по стандарту FMI</div>
+  <h2>Финансовый план: <span class="accent">0.5 → 7.2 → 60 млн ₽</span> за 3 года</h2>
+  <div style="display:grid; grid-template-columns:1.15fr .85fr; gap:2.5vw; width:100%; max-width:1500px; margin-top:2vh; align-items:start">
+    <div>
+      <div class="bars">
+        <div class="barw bw1"><div class="barv">0,5</div><div class="bar" style="height:4%"></div></div>
+        <div class="barw bw2"><div class="barv">7,2</div><div class="bar" style="height:12%"></div></div>
+        <div class="barw bw3"><div class="barv">60,0</div><div class="bar" style="height:100%"></div></div>
+      </div>
+      <div class="barx">
+        <div><b>Год 1</b>пилот · 48 тыс. плат.</div>
+        <div><b>Год 2</b>break-even · 720 тыс. плат.</div>
+        <div><b>Год 3</b>6 млн плат. · TPV 2,4 млрд ₽</div>
+      </div>
+      <table class="mx" style="margin-top:2.4vh">
+        <tr><th>Выручка Y3, млн ₽</th><th>15 плат./агент</th><th>25 плат./агент</th><th>35 плат./агент</th></tr>
+        <tr><th>10 000 агентов</th><td>18</td><td>30</td><td>42</td></tr>
+        <tr><th>20 000 агентов</th><td>36</td><td class="base">60 (base)</td><td>84</td></tr>
+        <tr><th>30 000 агентов</th><td>54</td><td>90</td><td>126</td></tr>
+      </table>
+      <p class="foot-note">Анализ чувствительности (UNIDO §8): комиссия max(2%, 10 ₽), средний чек 400 ₽, все сценарии при EBITDA-модели положительны с Y2.</p>
+    </div>
+    <div>
+      <div class="cvb" style="opacity:1"><span class="sec">§7 Финансовый план</span><h3>Опорные точки</h3>
+        <ul>
+          <li>Выручка Y3<b>60 млн ₽</b></li>
+          <li>TPV через ЮMoney Y3<b>2,4 млрд ₽</b></li>
+          <li>EBITDA Y3<b>+43,8 млн ₽</b></li>
+          <li>Break-even<b>год 2 · 30 тыс. плат./мес</b></li>
+          <li>Проверки модели<b style="color:var(--green)">10/10 OK</b></li>
+        </ul></div>
+      <div class="cvb" style="opacity:1; margin-top:1.6vh"><span class="sec">§9 Риски</span><h3>Управляемые совместно</h3>
+        <ul>
+          <li>Комплаенс 115-ФЗ<b>сила ЮMoney</b></li>
+          <li>Зависимость от Wallet API<b>партнёрский договор</b></li>
+          <li>Конкуренция<b>time-to-market: мы первые</b></li>
+        </ul></div>
+      <div class="askbox" style="margin-top:1.6vh">
+        <div class="vs" style="margin-bottom:1.2vh">
+          <div>In-house постройка: <b>5,5 млн ₽</b> → ask <b>в 2× дешевле</b></div>
+          <div>10% по 4× выручки Y2: <b>$32K</b></div>
+          <div>10% по ДКФ: <b>$95K</b></div>
+        </div>
+        <div class="sum">$30 000</div>
+        <div style="color:var(--dim); margin-top:.6vh">цена технологии + пилота + ноу-хау (2,7 млн ₽)<br><b style="color:var(--txt)">ниже всех трёх методов оценки</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. CONTACTS ============ -->
+<section class="slide">
+  <div class="title-emoji">🚀</div>
+  <h1>Давайте проведём <span class="grad">первую агентскую транзакцию</span><br>вместе</h1>
+  <p class="sub" style="margin-top:3vh">Прототип уже живой — покажем демо на вашем кошельке за 15 минут.</p>
+  <div class="contacts">
+    <div class="contact-chip rv d3"><b>Имя:</b> <span class="ph">[Ваше имя Фамилия]</span></div>
+    <div class="contact-chip rv d4"><b>Telegram:</b> <span class="ph">[@username]</span></div>
+    <div class="contact-chip rv d5"><b>Email:</b> <span class="ph">[you@example.com]</span></div>
+    <div class="contact-chip rv d6"><b>Телефон:</b> <span class="ph">[+7 ___ ___-__-__]</span></div>
+    <div class="contact-chip rv d7"><b>Демо-стенд:</b> <span class="ph">[https://…/wallet/pay/info]</span></div>
+  </div>
+  <p class="foot-note rv d7">ЮMoney · лицензия ЦБ РФ № 3510-К · с 1998 года · 60 млн кошельков — платежи, которым доверяют даже роботы 🙂</p>
+</section>
+
+</div>
+<div class="dots" id="dots"></div>
+<div class="hint">← → или клик — навигация</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dots=document.getElementById('dots');
+  let cur=0;
+  slides.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>go(i);dots.appendChild(d);});
+  function go(n){
+    if(n<0||n>=slides.length)return;
+    slides[cur].classList.remove('active');cur=n;
+    const s=slides[cur];
+    s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+    [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+    document.getElementById('pageno').textContent=(cur+1)+' / '+slides.length;
+  }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);
+  });
+  addEventListener('click',e=>{ if(e.target.closest('a'))return; go(e.clientX>innerWidth/2?cur+1:cur-1); });
+  let tx=0;
+  addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));});
+  go(0);
+</script>
+</body>
+</html>

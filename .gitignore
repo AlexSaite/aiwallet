@@ -1,0 +1,34 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local workspace / tooling (not part of the published project)
+.opencode/
+opencode.json
+AGENTS.md
+instrictions.md
+trashbox/
+memory/
+
+# Local artifacts with personal data (owner's real wallet/labels)
+deposit_link.*
+
+# Working materials excluded from the published repo
+pitch_v2/
+truemoney/
+UNIDO_standards.pdf
+
+# OS / editor noise
+.DS_Store
+._*
+Thumbs.db
